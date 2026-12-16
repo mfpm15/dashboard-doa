@@ -145,11 +145,12 @@ window.DOA_HAJAT = (() => {
   'Doa Nabi ﷺ setelah menjelaskan bahwa Allah mengarahkan hati manusia.',
   'zelin anak istiqamah istiqomah hati keluarga taat');
  hadis('akhlak-baik','akhlak','Bimbing aku kepada akhlak terbaik','muslim:771a',
-  'وَاهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ وَاصْرِفْ عَنِّي سَيِّئَهَا لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ',
-  'Wahdinī li’aḥsanil-akhlāqi lā yahdī li’aḥsanihā illā anta, waṣrif ‘annī sayyi’ahā lā yaṣrifu ‘annī sayyi’ahā illā ant.',
-  'Bimbing aku kepada akhlak terbaik. Hanya Engkau yang dapat membimbing kepadanya. Jauhkan aku dari akhlak buruk. Hanya Engkau yang dapat menjauhkannya dariku.',
-  'Bagian dari doa pembuka salat yang diriwayatkan Ali. Lafaznya untuk diri sendiri, termasuk ketika orang tua ingin menjadi teladan.',
+  'وَاهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ، لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ.\nوَاصْرِفْ عَنِّي سَيِّئَهَا، لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ',
+  'Wahdinī li’aḥsanil-akhlāqi, lā yahdī li’aḥsanihā illā anta.\nWaṣrif ‘annī sayyi’ahā, lā yaṣrifu ‘annī sayyi’ahā illā anta.',
+  'Dan bimbinglah aku agar berakhlak sebaik-baiknya. Hanya Engkau yang dapat membimbingku untuk berakhlak demikian.\nJauhkanlah akhlak buruk dariku. Hanya Engkau yang dapat menjauhkannya dariku.',
+  'Ali bin Abi Talib meriwayatkan doa ini dalam rangkaian doa pembuka salat Nabi ﷺ. Penggalan ini dimulai dengan wa (dan). Kata “aku” merujuk kepada orang yang berdoa.',
   'zelin adab akhlak perilaku sifat teladan orang tua',true);
+ items[items.length-1].note='Kedua kalimat berakhir dengan أَنْتَ (anta). Huruf a terakhir ditulis sesuai harakat. Saat berhenti dengan sukun, bunyi akhirnya menjadi ant.';
  hadis('nikmat-terjaga','perlindungan','Berlindung dari hilangnya nikmat','muslim:2739',
   'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ',
   'Allāhumma innī a‘ūżu bika min zawāli ni‘matika wa taḥawwuli ‘āfiyatika wa fujā’ati niqmatika wa jamī‘i sakhaṭik.',

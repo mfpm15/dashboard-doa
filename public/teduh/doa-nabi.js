@@ -110,9 +110,9 @@
   add('sakit-menjenguk', 'sakit', 'Doa ketika menjenguk orang sakit',
     ['HR Abu Dawud 3106 · sahih menurut Al-Albani', 'https://sunnah.com/abudawud:3106'],
     'أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ.',
-    'As’alullāhal-‘aẓīma rabbal-‘arsyil-‘aẓīmi an yasyfiyak.',
+    'As’alullāhal-‘aẓīma rabbal-‘arsyil-‘aẓīmi an yasyfiyaka.',
     'Aku memohon kepada Allah Yang Mahaagung, Tuhan Arasy yang agung, agar Dia menyembuhkanmu.',
-    'Ketika menjenguk orang sakit. Riwayat menyebut tujuh kali.');
+    'Saat menjenguk orang sakit yang belum tiba ajalnya, riwayat menyebut tujuh kali. Yasyfiyaka ditujukan kepada laki-laki. Untuk seorang perempuan, ucapkan yasyfiyaki.');
 
   add('keluarga-lindungi-anak', 'keluarga', 'Doa perlindungan anak dari setan, bahaya, dan ain',
     ['HR Bukhari 3371', 'https://sunnah.com/bukhari:3371'],
@@ -124,7 +124,7 @@
 
   add('keluarga-suami-istri', 'keluarga', 'Doa sebelum berhubungan suami istri',
     ['HR Bukhari 141', 'https://sunnah.com/bukhari:141'],
-    'بِاسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا.',
+    'بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا.',
     'Bismillāh, Allāhumma jannibnasy-syaiṭāna wa jannibisy-syaiṭāna mā razaqtanā.',
     'Dengan nama Allah. Ya Allah, jauhkanlah setan dari kami dan dari keturunan yang Engkau karuniakan kepada kami.',
     'Sebelum hubungan suami istri.');
@@ -175,7 +175,7 @@
   add('harian-makan', 'harian', 'Bismillah sebelum makan dan ketika lupa membacanya',
     ['HR Abu Dawud 3767 · sahih menurut Al-Albani', 'https://sunnah.com/abudawud:3767'],
     'بِسْمِ اللَّهِ\n\nبِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ.',
-    'Bismillāh.\n\nBismillāhi awwalahu wa ākhirah.',
+    'Bismillāh.\n\nBismillāhi awwalahu wa ākhirahu.',
     'Dengan nama Allah.\n\nDengan nama Allah pada awal dan akhirnya.',
     'Bacaan pertama saat mulai makan. Bacaan kedua ketika teringat setelah mulai makan.');
 
@@ -190,7 +190,7 @@
   add('harian-keluar-toilet', 'harian', 'Doa setelah keluar toilet',
     ['HR Abu Dawud 30 · sahih menurut Al-Albani', 'https://sunnah.com/abudawud:30'],
     'غُفْرَانَكَ.',
-    'Ghufrānak.',
+    'Ghufrānaka.',
     'Aku memohon ampunan-Mu.',
     'Setelah keluar dari tempat buang hajat.',
     { keywords: 'wc kamar mandi kakus' });

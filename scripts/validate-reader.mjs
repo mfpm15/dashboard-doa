@@ -248,6 +248,23 @@ for(const x of more){
  assert((await renderTest('#ringkas/'+x.id)).includes(escapeText(x.url)),'No reference '+x.id);
 }
 console.log('PASS: 24 new prayers, 10 groups and links to every new source.');
+
+const reviewed=[...previous,...more].map(x=>({...x,...context.window.DOA_NABI.updates[x.id]}));
+const sections=new Map(data.chapters.flatMap(c=>c.sections).map(s=>[s.id,s.blocks]));
+const transliterations=[...sections.values()].flat().filter(b=>b.type==='latin');
+for(const entry of [...reviewed,...transliterations]){
+ assert(!/\bant\b/i.test(entry.latin||entry.text||''),'Write anta in full in '+(entry.id||entry.text));
+}
+const goodCharacter=reviewed.find(x=>x.id==='nabi-akhlak-baik');
+assert((plainArabic(goodCharacter.arabic).match(/الاانت/g)||[]).length===2 &&
+ (goodCharacter.latin.match(/illā anta\b/g)||[]).length===2 &&
+ goodCharacter.url==='https://sunnah.com/muslim:771a','Check both endings in Muslim 771a');
+assert(sections.get('asma-32')[87].text.includes('771a'),'Adaptation source missing');
+assert(sections.get('fase-7-pengantar')[72].text.includes('[17]: 96'),'Check witness verse');
+const three=reviewed.find(x=>x.id==='kur-tiga-qul');
+assert((three.latin.match(/Bismillāh/g)||[]).length===3 && (three.meaning.match(/Dengan nama Allah/g)||[]).length===3,'Missing basmalah');
+assert((await renderTest('#ringkas/pilihan-istighfar-salam')).includes('muslim:592a'),'Second source missing');
+console.log('PASS: checked endings in',reviewed.length,'entries and',transliterations.length,'Latin blocks, plus selected sources and basmalahs.');
 if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_WORKFLOW==='Doa Teduh CI'){
  await import('./check-family-ui.mjs');
 }

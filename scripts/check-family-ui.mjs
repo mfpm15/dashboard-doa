@@ -26,7 +26,7 @@ function exercise(){
     click('#hajat-0 summary');
     fit();
     const query=get('#hajat-query');
-    for(const term of ['orang tua','kerja','مَسَّنِيَ','rabbanā taqabbal','angin']){
+    for(const term of ['akhlak','orang tua','kerja','مَسَّنِيَ','rabbanā taqabbal','angin']){
       query.value=term;
       query.dispatchEvent(new Event('input',{bubbles:true}));
       check(get('.hajat-results .family-row'),'Search '+term);

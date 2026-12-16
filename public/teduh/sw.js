@@ -1,5 +1,5 @@
 /* Doa Teduh — keep the reader ready and download the full library on request. */
-const CACHE_NAME = 'doa-teduh-reader-8';
+const CACHE_NAME = 'doa-teduh-reader-9';
 const entry = new URL('./index.html', self.registration.scope).href;
 const resourceUrl = path => new URL(path, self.registration.scope).href;
 const shell = [
