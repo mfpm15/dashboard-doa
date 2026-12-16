@@ -21,8 +21,23 @@ function exercise(){
     const width=innerWidth;
     const fit=()=>check(document.documentElement.scrollWidth<=width+1,'Overflow on '+location.hash+' at '+width);
     fit();
-    click('.family-home');
-    check(document.querySelectorAll('.family-row').length===14,'Prayer list');
+    click('.family-home[data-target="umum"]');
+    check(document.querySelectorAll('#hajat-list details').length===10,'Hajat groups');
+    click('#hajat-0 summary');
+    fit();
+    const query=get('#hajat-query');
+    for(const term of ['orang tua','kerja','مَسَّنِيَ','rabbanā taqabbal','angin']){
+      query.value=term;
+      query.dispatchEvent(new Event('input',{bubbles:true}));
+      check(get('.hajat-results .family-row'),'Search '+term);
+      fit();
+    }
+    click('[data-id="nabi-angin"]');
+    check(get('a[href="https://sunnah.com/muslim:899b"]'),'Source for wind');
+    fit();
+    click('[data-target="home"]');
+    click('.family-home[data-target="zelin"]');
+    check(document.querySelectorAll('.family-row').length===18,'Prayer list');
     fit();
     click('.z-tab[data-target="nama"]');
     check(location.hash==='#nama-zelin','Name route');
@@ -70,7 +85,7 @@ if(!chrome){
       {timeout:20000,encoding:'utf8',maxBuffer:8e6});
     const title=result.stdout?.match(/<title>([^<]+)<\/title>/)?.[1];
     if(title!=='PASS '+width)throw Error('Chrome '+width+': '+(title||result.error?.message||result.stderr?.slice(-350)));
-    console.log('PASS: Chrome viewport '+title.slice(5)+'px, Zelin routes, dark theme, tap size and horizontal fit');
+    console.log('PASS: Chrome viewport '+title.slice(5)+'px, hajat groups and search, Zelin routes, dark theme, tap size and horizontal fit');
   }
  }finally{rmSync(temp,{recursive:true,force:true})}
 }

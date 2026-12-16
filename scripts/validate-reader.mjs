@@ -17,7 +17,7 @@ assert(data.chapters.reduce((sum,c)=>sum+(c.sections?.length||0),0)===126,'Origi
 assert(data.chapters.every(x=>x.sections?.length>0),'An empty phase was generated');
 
 const context={window:{}};
-for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','munajat99.js']){
+for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','hajat.js','munajat99.js']){
   vm.runInNewContext(file(script),context,{timeout:1500,filename:script});
 }
 assert(context.window.DOA_EXTRAS?.items?.length===38,'38 curated prayers must be retained');
@@ -34,14 +34,14 @@ assert([...nabi,...quran].every(x=>x.arabic&&x.latin&&x.meaning&&x.when&&x.refer
 const added=context.window.DOA_TAMBAHAN;
 assert(added.length===22 && added.every(x=>x.title && x.meaning && x.kind && x.reference && x.when && (x.arabic && x.latin || x.kind==='Doa susunan pribadi')), 'Family entries incomplete');
 assert(added.filter(x=>/^(Hadis|Adaptasi|Al-Qur)/.test(x.kind)).every(x=>x.url.startsWith('https://')), 'Source link missing');
-const ids=[...context.window.DOA_EXTRAS.items,...nabi,...quran,...added].map(x=>x.id);
+const ids=[...context.window.DOA_EXTRAS.items,...nabi,...quran,...added,...context.window.DOA_HAJAT].map(x=>x.id);
 assert(new Set(ids).size===ids.length,'Duplicate curated prayer IDs detected');
 
 for(const script of ['app.js','sw.js']){
   new vm.Script(file(script),{filename:script});
 }
 const html=file('index.html');
-const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','app.js'];
+const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','hajat.js','app.js'];
 assert(!html.includes('src="./data.js"')&&!html.includes('src="./munajat99.js"'),'The homepage eagerly loads the long manuscript');
 let last=-1;
 for(const name of order){
@@ -181,8 +181,8 @@ assert(provision.includes('data-topic="utang"')&&!provision.includes('data-id="k
 const musa=await renderTest('#ringkas/quran-musa-rezeki');
 assert(musa.includes('https://quran.com/28/24')&&musa.includes('data-action="reading-context"'),'Direct reading and reference shortcut are missing');
 assert(musa.includes('Rabbi innī limā anzalta ilayya min khairin faqīr.')&&musa.includes('fa qāla (فَقَالَ')&&musa.includes('suatu kebaikan (rezeki) yang Engkau turunkan kepadaku'),'Musa’s prayer text, verse context or translation is missing');
-console.log('PASS: 106 readings grouped once, four topic sections, Musa’s prayer and the provision and debt routes.');
-for (const [hash,count] of [['#zelin',14],['#doa-umum',19]]) {
+console.log('PASS: 130 readings grouped once, four topic sections, Musa’s prayer and the provision and debt routes.');
+for (const [hash,count] of [['#zelin',18],['#doa-umum',43]]) {
  const page=await renderTest(hash);
  const links=[...page.matchAll(/class="family-row card"[^>]*data-id="([^"]+)"/g)].map(m=>m[1]);
  assert(links.length===count && new Set(links).size===count && links.every(id=>ids.includes(id)),hash+' links are incomplete');
@@ -231,6 +231,23 @@ assert(new Set(names.calls.map(([name])=>name)).size===11 && names.calls.every((
 assert(calls.includes('data-target="sapaan" aria-current="page"') && story.includes('data-target="nama" aria-current="page"'),'Missing active tab');
 console.log('PASS: three names, 11 nicknames, source links and prayer.');
 
+const more=context.window.DOA_HAJAT;
+const general=await renderTest('#doa-umum');
+const plainArabic=s=>s.normalize('NFKD').replace(/[^ء-ي]/g,'');
+const previous=[...context.window.DOA_EXTRAS.items,...nabi,...quran,...added];
+const seen=new Set(previous.map(x=>plainArabic(x.arabic||'')));
+assert(more.length===24 && more.filter(x=>x.kind==='Al-Qur’an').length===16,'Source count changed');
+assert((general.match(/name="hajat-list"/g)||[]).length===10,'Hajat categories missing');
+for(const x of more){
+ const arabic=plainArabic(x.arabic);
+ assert(arabic&&!seen.has(arabic)&&x.title&&x.meaning&&x.latin&&x.when&&x.reference,'Incomplete or duplicate text '+x.id);
+ seen.add(arabic);
+ const source=x.kind==='Al-Qur’an'?quranLibrary:nabiLibrary;
+ const target='data-id="'+x.id+'"';
+ assert(general.includes(target)&&source.includes(target),'Missing hajat or source entry '+x.id);
+ assert((await renderTest('#ringkas/'+x.id)).includes(escapeText(x.url)),'No reference '+x.id);
+}
+console.log('PASS: 24 new prayers, 10 groups and links to every new source.');
 if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_WORKFLOW==='Doa Teduh CI'){
  await import('./check-family-ui.mjs');
 }

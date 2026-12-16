@@ -34,7 +34,7 @@ applyPreferences(readPreferences());
 let lastPreferences=preferenceSnapshot();
 const extras=window.DOA_EXTRAS||{items:[],moments:[]};
 const nabiData=window.DOA_NABI||{items:[],updates:{}};
-const quick=[...extras.items.map(item=>({...item,...nabiData.updates[item.id]})),...nabiData.items,...(window.DOA_QURAN||[]),...(window.DOA_TAMBAHAN||[])];
+const quick=[...extras.items.map(item=>({...item,...nabiData.updates[item.id]})),...nabiData.items,...(window.DOA_QURAN||[]),...(window.DOA_TAMBAHAN||[]),...(window.DOA_HAJAT||[])];
 {
  const choice=quick.find(item=>item.id==='kur-istikharah');
  if(choice)choice.note='Bacaan mengikuti Bukhari 6382. Sebutkan hajat pada bagian hāżal-amr. Riwayat Bukhari 1166 juga memuat “wa yassirhu lī ṡumma bārik lī fīhi” (mudahkanlah untukku, kemudian berkahilah untukku).';
@@ -230,15 +230,22 @@ const readingLists={
   ['Saat memeluk Zelin',['anak-cinta','anak-ilmu','anak-lindung','anak-berkah']],
   ['Kesehatan dan penjagaan',['anak-sehat','anak-bayi','anak-hati','anak-jauh']],
   ['Tumbuh bersama keluarga',['anak-orang-tua','anak-taat','pilihan-salat-anak','pilihan-keluarga','quran-syukur-keturunan','umum-quran-hati']],
+  ['Doa orang tua dan teladan untuk anak',['quran-ibu-maryam','quran-keturunan-taat','nabi-hati-taat','nabi-akhlak-baik']],
  ],
  umum:[
-  ['Al-Qur’an dan amal',['umum-quran-amal','umum-quran-hati','quran-sulaiman','nabi-cinta-amal']],
-  ['Rumah tangga dan keturunan',['nabi-rukun','umum-keluarga','quran-zakariya-keturunan','pilihan-keluarga']],
-  ['Sakit dan kesembuhan',['nabi-sakit-menjenguk','nabi-sakit-sembuh','nabi-ruqyah-luka']],
-  ['Rezeki, utang dan pilihan hidup',['umum-rezeki','nabi-utang-kecemasan','kur-istikharah','umum-baitullah']],
-  ['Ampunan dan akhirat',['nabi-ampun-rinci','nabi-pujian-ampun','nabi-sebaik-baik','pilihan-dunia-akhirat']],
+  ['Anak dan keluarga',['quran-ibu-maryam','quran-keturunan-taat','quran-anak-saleh','quran-zakariya-keturunan','pilihan-keluarga','quran-ampun-orang-tua','nabi-rukun','umum-keluarga']],
+  ['Akhlak dan keteguhan hati',['nabi-akhlak-baik','nabi-hati-taat','nabi-keburukan-amal','nabi-cinta-amal']],
+  ['Belajar Al-Qur’an dan beramal',['umum-quran-amal','umum-quran-hati','quran-amal-diterima','quran-sulaiman','quran-hikmah']],
+  ['Kesehatan dan kesembuhan',['quran-ayyub','nabi-sakit-menjenguk','nabi-sakit-sembuh','nabi-ruqyah-luka']],
+  ['Saat takut atau terbebani',['quran-beban','quran-musa-selamat','quran-bisikan','nabi-nikmat-terjaga']],
+  ['Pekerjaan dan pilihan hidup',['quran-ashabul-kahfi','quran-langkah-benar','kur-istikharah']],
+  ['Rezeki, utang dan hajat',['umum-rezeki','nabi-utang-kecemasan','umum-baitullah']],
+  ['Makan, bertamu, tidur dan cuaca',['nabi-sesudah-makan','nabi-tuan-rumah','nabi-tidur-penjagaan','nabi-angin']],
+  ['Ampunan dan tobat',['quran-ampun-rahmat','nabi-ampun-rinci','nabi-pujian-ampun']],
+  ['Akhir hayat dan akhirat',['quran-yusuf','quran-cahaya','quran-jahanam','nabi-sebaik-baik','pilihan-dunia-akhirat']],
  ]
 };
+
 function familyHeader(key){
  const n=window.NAMA_ZELIN;
  const links=[['zelin','Doa anak'],['nama','Makna nama'],['sapaan','Sapaan']];
@@ -308,29 +315,66 @@ async function copyFamilyPrayer(){
  }
 }
 
+let hajatQuery='';
+function matchingHajat(title,ids,phrase){
+ if(!phrase)return ids;
+ const terms=searchTerms(phrase);
+ return ids.filter(id=>{
+  const x=quickMap.get(id);
+  const text=normalize([title,x.title,x.keywords,x.when,x.reference,x.arabic,x.latin,x.meaning].join(' '));
+  return terms.every(term=>text.includes(term));
+ });
+}
+function hajatList(query){
+ const phrase=normalize(query);
+ const groups=readingLists.umum;
+ const total=groups.reduce((n,[,ids])=>n+ids.length,0);
+ let count=0;
+ const blocks=groups.map(([title,ids],i)=>{
+  const filtered=matchingHajat(title,ids,phrase);
+  if(!filtered.length)return '';
+  count+=filtered.length;
+  const cards=filtered.map(familyRow).join('');
+  if(phrase)return `<section class="hajat-results"><h2>${esc(title)}</h2>${cards}</section>`;
+  return panel('hajat-list','hajat-'+i,title,filtered.length+' bacaan',cards);
+ }).join('');
+ const label=phrase?`${count} dari ${total} bacaan ditemukan`:`${total} bacaan dalam ${groups.length} kategori`;
+ return `<p class="family-note" role="status">${label}</p>
+ <div class="accordion-stack">${blocks||'<p>Coba kata yang lebih singkat, seperti “sakit” atau “kerja”.</p>'}</div>`;
+}
+function familyRow(id){
+ const x=quickMap.get(id);
+ const source=x.kind.startsWith('Hadis')||x.kind==='Al-Qur’an'?' · '+esc(x.reference.split('·')[0]):'';
+ return btn('quickread',`<span><strong>${esc(x.title)}</strong><small>${esc(x.kind)}${source}</small></span>${ico('chevron')}`,'family-row card',`data-id="${id}"`);
+}
 function readingList(key){
- const child=key==='zelin';
  const groups=readingLists[key];
- return `<div class="family-page content-width">
-  ${child?familyHeader('zelin'):`<div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
+ const count=groups.reduce((n,[,ids])=>n+ids.length,0);
+ if(key==='umum')return `<div class="family-page content-width">
+  <div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
    ${btn('nav','Doa untuk Zelin','inline-link','data-target="zelin"')}</div>
-   <header class="family-cover card">
-    <div class="eyebrow">PILIHAN MENURUT HAJAT</div>
-    <h1>Doa umum</h1>
-    <p>Pilih bacaan sesuai kebutuhan hari ini. Setiap bacaan dilengkapi keterangan asal lafaznya.</p>
-   </header>`}
-  <p class="family-note">${child?'Pilih salah satu dari 14 bacaan. Lafaz adaptasi memakai kata ganti untuk satu anak perempuan.':'Doa umum adalah munajat yang tidak dinisbatkan kepada Nabi ﷺ. Buka Rujukan untuk melihat sumbernya.'}</p>
-  ${groups.map(([title,ids],i)=>`<section class="family-set"><h2><span>0${i+1}</span>${title}</h2>
-   ${ids.map(id=>{const x=quickMap.get(id);return btn('quickread',`<span><strong>${esc(x.title)}</strong><small>${esc(x.kind)}${x.kind.startsWith('Hadis')||x.kind==='Al-Qur’an'?' · '+esc(x.reference.split('·')[0]):''}</small></span>${ico('chevron')}`,'family-row card',`data-id="${id}"`)}).join('')}
-  </section>`).join('')}
+  <header class="family-cover card">
+   <div class="eyebrow">PILIHAN MENURUT HAJAT</div><h1>Doa umum</h1>
+   <p>Pilih kategori atau cari doa. Setiap bacaan mencantumkan asalnya, dari ayat Al-Qur’an, hadis, atau munajat pribadi.</p>
+  </header>
+  <div class="hajat-search searchbar">${ico('search')}<input type="search" id="hajat-query" aria-label="Cari di Doa Umum" placeholder="Anak, rezeki, saat sakit…" autocomplete="off" value="${esc(hajatQuery)}"></div>
+  <div id="hajat-list">${hajatList(hajatQuery)}</div>
+  ${btn('daily-topic','Semua topik doa','btn outline','data-topic="semua"')}
+ </div>`;
+ return `<div class="family-page content-width">
+  ${familyHeader('zelin')}
+  <p class="family-note">Pilih salah satu dari ${count} bacaan. Lafaz adaptasi memakai kata ganti untuk satu anak perempuan.</p>
+  ${groups.map(([title,ids],i)=>`<section class="family-set"><h2><span>0${i+1}</span>${title}</h2>${ids.map(familyRow).join('')}</section>`).join('')}
   ${btn('daily-topic','Semua topik doa','btn outline','data-topic="semua"')}
  </div>`;
 }
+
 function sequenceFor(x){
  const key=window.history?.state?.readerOrigin?.list;
  const group=readingLists[key]|| (x.id.startsWith('anak-')?readingLists.zelin:null);
  if(!group)return quick;
- const sequence=group.flatMap(([,ids])=>ids.map(id=>quickMap.get(id)));
+ const phrase=key==='umum'?normalize(hajatQuery):'';
+ const sequence=group.flatMap(([title,ids])=>matchingHajat(title,ids,phrase).map(id=>quickMap.get(id)));
  return sequence.includes(x)?sequence:quick;
 }
 
@@ -342,7 +386,7 @@ function home(){
  const featured=quickMap.get('quran-musa-rezeki');
  const topics=[
   ['rezeki','Rezeki & pertolongan'],['utang','Pelunasan utang'],['keluarga','Keluarga & anak'],
-  ['ampun','Ampunan'],['utama','Saat sulit'],['sakit','Kesembuhan'],['pagi','Pagi & petang'],
+  ['akhlak','Akhlak'],['amal','Amal & petunjuk'],['ampun','Ampunan'],['utama','Saat sulit'],['sakit','Kesembuhan'],['pagi','Pagi & petang'],
  ];
  return `<div class="home-page">
   <section class="home-welcome card">
@@ -420,6 +464,7 @@ const topicGroups=[
  ['hajat','Hajat & ujian',[
   ['rezeki','Rezeki, pertolongan & ilmu','Doa Nabi Musa, rezeki yang baik, dan ilmu bermanfaat'],
   ['utang','Pelunasan utang','Doa Gunung Uhud, Allāhummakfinī, dan doa saat terbebani utang'],
+  ['amal','Amal dan petunjuk dalam urusan','Kebaikan yang diterima, hikmah dan jalan yang benar'],
   ['utama','Kebaikan dunia–akhirat & saat sulit','Doa menyeluruh, istikharah, dan doa saat menghadapi musibah'],
   ['sakit','Sakit & kesembuhan','Saat merasakan nyeri, sakit, atau menjenguk'],
   ['perlindungan','Perlindungan dari bahaya','Berlindung dari fitnah, azab, dan gangguan setan'],
@@ -427,6 +472,8 @@ const topicGroups=[
  ['ibadah','Ibadah & zikir',[
   ['adab','Pembuka & penutup doa','Pujian, shalawat, dan kafaratul majelis'],
   ['ampun','Ampunan & taubat','Sayyidul Istighfar, doa Nabi Adam, dan doa Lailatulqadar'],
+  ['akhlak','Akhlak dan ketaatan','Perilaku baik dan hati yang taat'],
+  ['akhirat','Akhir hayat dan akhirat','Iman, cahaya dan perlindungan dari azab'],
   ['iman','Iman & keteguhan hati','Hidayah, kesabaran, dan jiwa yang bertakwa'],
   ['ibadah','Wudu, salat, puasa & haji','Wudu, masjid, azan, witir, dan berbuka puasa'],
   ['salat','Setelah salat','Zikir dan doa sesudah salam'],
@@ -437,7 +484,7 @@ const topicGroups=[
   ['keluarga','Keluarga & anak','Doa untuk orang tua, pasangan, dan keturunan'],
   ['harian','Rutinitas harian','Dari bangun tidur hingga beristirahat kembali'],
   ['musafir','Perjalanan','Saat berangkat, singgah, dan pulang'],
-  ['hujan','Saat hujan','Saat mulai turun, setelah reda, atau ketika terlalu deras'],
+  ['hujan','Hujan dan angin','Ketika hujan turun, reda, atau angin bertiup kencang'],
  ]],
  ['pribadi','Munajat pribadi',[
   ['pribadi','Doa Pribadi','Munajat keluarga dalam tiga pilihan bacaan'],
@@ -767,6 +814,7 @@ function route(view,options={},replace=false){
   S.focus=false;
   S.prefsOpen=false;
  }
+ if(view==='umum')hajatQuery='';
  if(view==='nabi')S.nabiTopic='';
  if(view==='daily')S.dailyCategory='semua';
  S.view=view;
@@ -970,6 +1018,11 @@ root.addEventListener('submit',event=>{
 });
 let searchTimer;
 root.addEventListener('input',ev=>{
+ if(ev.target.id==='hajat-query'){
+  hajatQuery=ev.target.value;
+  document.getElementById('hajat-list').innerHTML=hajatList(hajatQuery);
+  return;
+ }
  const library=ev.target.dataset.collectionQuery;
  if(library){
   S.collectionSearch[library]={query:ev.target.value,limit:12};

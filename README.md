@@ -9,8 +9,8 @@ Website untuk membaca doa dari ponsel dengan pustaka Doa Teduh.
 - 13 fase dan 126 bagian bacaan dari kedua dokumen doa komprehensif.
 - 99 Asmaul Husna dengan 101 bagian bacaan (dua variasi untuk nomor 34 dan 35).
 - 7.578 blok konten, termasuk doa dan hajat pribadi lengkap.
-- 106 bacaan pilihan dari Al-Qur’an, hadis, adaptasi dan munajat pribadi.
-- [Untuk Zelin](https://doa-solat.netlify.app/teduh/index.html#zelin) berisi cerita nama dan 14 bacaan keluarga. [Doa umum](https://doa-solat.netlify.app/teduh/index.html#doa-umum) menyusun 19 bacaan menurut hajat. Kedua halaman memakai ID bersama.
+- 130 bacaan pilihan dari Al-Qur’an, hadis, adaptasi dan munajat pribadi.
+- [Untuk Zelin](https://doa-solat.netlify.app/teduh/index.html#zelin) berisi cerita nama dan 18 bacaan keluarga. [Doa umum](https://doa-solat.netlify.app/teduh/index.html#doa-umum) menyusun 43 bacaan menurut hajat. Kedua halaman memakai ID bersama.
 - Koleksi Doa Nabi ﷺ dan Doa Al-Qur’an dengan pencarian Arab, Latin, dan Indonesia. Beranda menyediakan pintasan berdasarkan hajat dan pencarian umum.
 - Satu panel bacaan panjang terbuka pada satu waktu. Beranda dapat membuka kembali bagian terakhir yang dibaca di browser.
 - Doa pribadi panjang: akses langsung ke **Doa Penutup Agung** dari beranda, kategori Doa Pribadi, dan tautan `#baca/doa-pribadi-panjang`. Seluruh 92 blok asli dari penutup Fase 13 dibaca tanpa menggandakan data.
@@ -79,3 +79,7 @@ Jalankan `npm run build` lalu `node scripts/validate-reader.mjs` untuk menguji d
 - [Sapaan](https://doa-solat.netlify.app/teduh/index.html#sapaan-zelin) memuat sapaan utama dan sepuluh pilihan lain.
 - Teks keluarga berada di `public/teduh/nama.js`. Saat memperbarui rujukan, periksa ejaan dan aksara aslinya. Nama yang bunyinya mirip dapat memiliki asal berbeda.
 - Sesudah membuat indeks pustaka, jalankan `node scripts/check-family-ui.mjs` di Linux dengan Google Chrome untuk menguji lebar 320, 390, 768 dan 1280 piksel. Pengujian juga dijalankan pada alur Doa Teduh CI.
+
+### UI v3.11.0
+
+`public/teduh/hajat.js` menambahkan 16 bacaan Al-Qur’an dan 8 bacaan dari Sahih Bukhari dan Muslim. Doa Umum memuat 43 bacaan dalam 10 kategori. Pencarian menerima judul, kata kunci, teks Arab, Latin, arti, dan rujukan. Empat bacaan juga hadir pada halaman Zelin dalam kelompok Doa orang tua dan teladan untuk anak. Setiap bacaan menggunakan satu ID untuk pencarian dan bookmark.

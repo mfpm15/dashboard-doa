@@ -917,3 +917,12 @@ body { letter-spacing: 0; }
  .z-trace ul{margin-top:.65rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.z-tab{transition:none}}
+
+.family-page .hajat-search{margin:1.15rem 0 .6rem;background:var(--paper);border:1px solid var(--line);min-height:48px}
+.hajat-search input{min-width:0;font-size:1rem}
+.hajat-search:focus-within{outline:2px solid var(--forest);outline-offset:2px}
+#hajat-list{margin-bottom:1.2rem}
+#hajat-list .accordion-label small{color:var(--ink2)}
+#hajat-list .accordion-body{padding:.25rem .65rem .6rem}
+#hajat-list .family-row.card{box-shadow:none}
+.hajat-results h2{font:600 1.25rem/1.4 var(--heading);margin:1rem 0 .65rem}
