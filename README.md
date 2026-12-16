@@ -72,3 +72,10 @@ Doa Pribadi now has one library entry; Ringkas, Lengkap (9 hajat) and Mendalam (
 Tambahan di `keluarga.js` memakai label sumber terpisah. Adaptasi untuk putri menunjuk ke riwayat asal. Munajat keluarga tidak dimasukkan ke koleksi Doa Nabi. Cerita nama membedakan padanan bunyi dan harapan keluarga. Nama lengkap dan sapaan pada halaman ini tampil secara publik.
 
 Jalankan `npm run build` lalu `node scripts/validate-reader.mjs` untuk menguji direktori, tautan bacaan, pencarian, bookmark, dan navigasi.
+
+### UI v3.10.0
+
+- [Makna nama](https://doa-solat.netlify.app/teduh/index.html#nama-zelin) memisahkan harapan keluarga dari catatan bahasa. Sumber bisa dibuka untuk setiap kata.
+- [Sapaan](https://doa-solat.netlify.app/teduh/index.html#sapaan-zelin) memuat sapaan utama dan sepuluh pilihan lain.
+- Teks keluarga berada di `public/teduh/nama.js`. Saat memperbarui rujukan, periksa ejaan dan aksara aslinya. Nama yang bunyinya mirip dapat memiliki asal berbeda.
+- Sesudah membuat indeks pustaka, jalankan `node scripts/check-family-ui.mjs` di Linux dengan Google Chrome untuk menguji lebar 320, 390, 768 dan 1280 piksel. Pengujian juga dijalankan pada alur Doa Teduh CI.

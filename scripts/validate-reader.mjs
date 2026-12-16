@@ -17,7 +17,7 @@ assert(data.chapters.reduce((sum,c)=>sum+(c.sections?.length||0),0)===126,'Origi
 assert(data.chapters.every(x=>x.sections?.length>0),'An empty phase was generated');
 
 const context={window:{}};
-for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','munajat99.js']){
+for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','munajat99.js']){
   vm.runInNewContext(file(script),context,{timeout:1500,filename:script});
 }
 assert(context.window.DOA_EXTRAS?.items?.length===38,'38 curated prayers must be retained');
@@ -41,7 +41,7 @@ for(const script of ['app.js','sw.js']){
   new vm.Script(file(script),{filename:script});
 }
 const html=file('index.html');
-const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','app.js'];
+const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','nama.js','app.js'];
 assert(!html.includes('src="./data.js"')&&!html.includes('src="./munajat99.js"'),'The homepage eagerly loads the long manuscript');
 let last=-1;
 for(const name of order){
@@ -220,4 +220,17 @@ console.log('PASS: Zelin, general prayers, sources and reader routes.');
  events.submit({target:{id:'home-search'},preventDefault(){}});
  assert(root.innerHTML.includes('data-id="anak-cinta"'),'Family search failed');
  console.log('PASS: family search, navigation, bookmark and return history.');
+}
+
+const names=context.window.NAMA_ZELIN;
+const story=await renderTest('#nama-zelin'), calls=await renderTest('#sapaan-zelin');
+assert(names.parts.length===3 && names.parts.map(p=>p.name).join(' ')===names.full,'Incomplete family name');
+assert(names.parts.every(p=>story.includes(p.name)&&p.sources.every(([,url])=>url.startsWith('https://')&&story.includes(escapeText(url)))),'Missing name references');
+assert(story.includes(names.prayer)&&story.includes('data-action="z-copy"')&&story.includes('Zeraḥ')&&story.includes('أَزْكَىٰ'),'Missing story or prayer');
+assert(new Set(names.calls.map(([name])=>name)).size===11 && names.calls.every(([name])=>calls.includes('<dt>'+name+'</dt>')),'Missing nicknames');
+assert(calls.includes('data-target="sapaan" aria-current="page"') && story.includes('data-target="nama" aria-current="page"'),'Missing active tab');
+console.log('PASS: three names, 11 nicknames, source links and prayer.');
+
+if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_WORKFLOW==='Doa Teduh CI'){
+ await import('./check-family-ui.mjs');
 }

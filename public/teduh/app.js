@@ -206,8 +206,8 @@ function secondary(s){return s.type==='personal'?s.id===personalExpanded.id?'Men
 function nav(){
  const links=[['home','Beranda','home'],['guide','Alur Doa','list'],['daily','Doa Pilihan','book'],['explore','Jelajah','compass'],['saved','Tersimpan','bookmark']];
  return `<nav class="nav-dock" aria-label="Navigasi utama">${links.map(([view,label,icon])=>
-  btn('nav',`${ico(icon)}<span>${label}</span>`,`nav-btn ${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view))))?'active':''}`,
-   `data-target="${view}"${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view))))?' aria-current="page"':''}`)
+  btn('nav',`${ico(icon)}<span>${label}</span>`,`nav-btn ${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view)||['nama','sapaan'].includes(S.view))))?'active':''}`,
+   `data-target="${view}"${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view)||['nama','sapaan'].includes(S.view))))?' aria-current="page"':''}`)
  ).join('')}</nav>`;
 }
 const readingViews=new Set(['read','quickread','salatbundle']);
@@ -239,33 +239,87 @@ const readingLists={
   ['Ampunan dan akhirat',['nabi-ampun-rinci','nabi-pujian-ampun','nabi-sebaik-baik','pilihan-dunia-akhirat']],
  ]
 };
-function nameStory(){
- return `<details class="name-story card">
- <summary>Makna nama dan pilihan sapaan</summary>
- <p>Nama ini adalah rangkaian kreatif. Berikut beberapa kata yang bunyinya dekat. Hubungan dengan nama lengkapnya belum dapat dipastikan.</p>
- <h2>Zeraline</h2>
- <p>Dalam bahasa Ibrani, <a href="https://biblehub.com/hebrew/2233.htm">zera‘ (זֶרַע)</a> dapat berarti benih atau keturunan. Dalam bahasa Arab, <a href="https://www.arabic-english-dictionary.com/content/23_l/196_lyn">līn (لِين)</a> berarti kelembutan. Keduanya memberi inspirasi untuk doa agar ia tumbuh lembut hati.</p>
- <h2>Khanzaira</h2>
- <p>Kata Arab <a href="https://arabic.fi/words/1196">kanz (كَنْز)</a> berarti harta berharga. Huruf k berbeda dari kh. <a href="https://kutub.nur.nu/Arabic-Language/Hans-Wehr.pdf#page=329">Zā’irah (زَائِرَة)</a> berarti pengunjung perempuan. Keduanya hanya pembanding bunyi. Bagi keluarga, kehadirannya adalah anugerah yang berharga.</p>
- <h2>Fayyazka</h2>
- <p>Bagian Fayyaz dekat dengan <b lang="ar">فَيَّاض</b> (fayyāḍ), yang mengandung makna murah hati. Bentuk fayyāz juga tercatat dalam <a href="https://www.rekhtadictionary.com/meaning-of-fayyaaz?lang=ur">kamus Urdu</a> dan <a href="https://vajehyab.com/name/فیاض">kamus Persia</a>. Arti akhiran “ka” dalam nama ini belum diketahui.</p>
- <h2>Sapaan di rumah</h2>
- <p><b>Zelin</b> memadukan Ze dan lin dari Zeraline. <b>Zera</b> mengingatkan pada benih yang tumbuh, <b>Lin</b> pada kelembutan, dan <b>Fayyaz</b> pada kemurahan hati. <b>Raline, Zeli, Lina, Zaira,</b> dan <b>Faya</b> juga bisa dipakai sebagai potongan nama. Maknanya mengikuti harapan keluarga.</p>
- </details>`;
+function familyHeader(key){
+ const n=window.NAMA_ZELIN;
+ const links=[['zelin','Doa anak'],['nama','Makna nama'],['sapaan','Sapaan']];
+ return `<div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
+ ${btn('nav','Doa umum','inline-link','data-target="umum"')}</div>
+ <header class="z-dawn">
+  <svg aria-hidden="true" viewBox="0 0 600 144" preserveAspectRatio="none">
+   <path fill="#739688" opacity=".45" d="M0 20Q145 141 303 78T600 40V144H0Z"/>
+   <path fill="#437465" d="M0 80Q88 36 246 98T600 52V144H0Z"/>
+   <path fill="#214f43" d="M0 91Q111 147 279 102T600 96V144H0Z"/>
+   <path fill="none" stroke="#eac587" opacity=".72" d="M0 113Q140 150 311 104T600 107"/>
+  </svg>
+  <span class="z-sun" aria-hidden="true"></span>
+  <div class="z-intro">
+   <span>DOA ORANG TUA</span>
+   <h1>Untuk Zelin</h1>
+   <strong>${esc(n.full)}</strong>
+  </div>
+ </header>
+ <nav aria-label="Halaman Zelin" class="z-nav">${links.map(([target,title])=>btn('nav',title,'z-tab',`data-target="${target}" ${key===target?'aria-current="page"':''}`)).join('')}</nav>`;
 }
+
+function nameStory(key){
+ const n=window.NAMA_ZELIN;
+ const story=key==='nama';
+ const cards=n.parts.map(({name,theme,split,hope,notes,sources},i)=>`
+  <article class="z-part card">
+   <div class="z-pair"><span>0${i+1}</span>${esc(split)}</div>
+   <h3>${name}</h3>
+   <strong>${esc(theme)}</strong>
+   <p>${esc(hope)}</p>
+   <details data-accordion id="nama-${i}" class="z-trace">
+    <summary>Jejak bahasa dan sumber<span class="z-hidden"> ${name}</span>${ico('chevron')}</summary>
+    ${notes.map(([title,text])=>`<h4>${esc(title)}</h4><p>${esc(text)}</p>`).join('')}
+    <ul>${sources.map(([title,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a></li>`).join('')}</ul>
+   </details>
+  </article>`).join('');
+ const calls=n.calls.map(([title,meaning],i)=>`<div class="card z-call">${i===0?'<small>Sapaan sehari-hari</small>':''}<dt>${esc(title)}</dt><dd>${esc(meaning)}</dd></div>`).join('');
+ return `<div class="family-page content-width">
+  ${familyHeader(key)}
+  ${story?`<section class="z-wish">
+   <h2>Makna nama dalam doa kami</h2>
+   <blockquote>${esc(n.wish)}</blockquote>
+   <p>Kami merangkai makna ini dari bunyi nama dan harapan keluarga. Buka catatan tiap nama untuk melihat kata yang menginspirasinya.</p>
+  </section>
+  ${cards}
+  <section class="z-prayer card"><h2>Doa kami untuk Zelin</h2>
+   <p id="z-prayer">${esc(n.prayer)}</p>
+   ${btn('z-copy',ico('copy')+' Salin doa','mini-btn')}
+  </section>`:`<section class="z-wish"><h2>Sapaan kesayangan</h2>
+   <p>Kami memanggilnya Zelin. Sapaan lain di bawah ini diambil dari potongan namanya. Beberapa punya kaitan bahasa, sebagian lagi sekadar panggilan sayang.</p>
+   <dl class="z-calls">${calls}</dl>
+  </section>`}
+  <div class="z-end">${btn('nav','Kembali ke doa anak','btn outline','data-target="zelin"')}
+   ${btn('nav',story?'Lihat sapaan':'Makna nama','btn',story?'data-target="sapaan"':'data-target="nama"')}</div>
+ </div>`;
+}
+async function copyFamilyPrayer(){
+ try{
+  await navigator.clipboard.writeText(window.NAMA_ZELIN.prayer);
+  announce('Doa untuk Zelin disalin');
+ }catch{
+  const text=document.getElementById('z-prayer');
+  if(!text)return;
+  window.getSelection()?.selectAllChildren(text);
+  announce('Teks dipilih. Gunakan menu Salin di perangkat Anda.');
+ }
+}
+
 function readingList(key){
  const child=key==='zelin';
  const groups=readingLists[key];
  return `<div class="family-page content-width">
-  <div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
-  ${btn('nav',child?'Doa umum':'Doa untuk Zelin','inline-link',child?'data-target="umum"':'data-target="zelin"')}</div>
-  <header class="family-cover card">
-   <div class="eyebrow">${child?'DOA ORANG TUA':'PILIHAN MENURUT HAJAT'}</div>
-   <h1>${child?'Untuk Zelin':'Doa umum'}</h1>
-   ${child?' <strong>Zeraline Khanzaira Fayyazka</strong><p>Ya Allah, tumbuhkan ia dengan hati yang lembut. Jadikan ia penyejuk hati keluarga dan pribadi yang ringan berbagi.</p>':'<p>Pilih bacaan sesuai kebutuhan hari ini. Setiap bacaan dilengkapi keterangan asal lafaznya.</p>'}
-  </header>
-  ${child?nameStory():''}
-  <p class="family-note">${child?'Lafaz adaptasi memakai kata ganti untuk satu anak perempuan. ':'Doa umum adalah munajat yang tidak dinisbatkan kepada Nabi ﷺ. '}Buka Rujukan di halaman bacaan untuk melihat sumber dan konteksnya.</p>
+  ${child?familyHeader('zelin'):`<div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
+   ${btn('nav','Doa untuk Zelin','inline-link','data-target="zelin"')}</div>
+   <header class="family-cover card">
+    <div class="eyebrow">PILIHAN MENURUT HAJAT</div>
+    <h1>Doa umum</h1>
+    <p>Pilih bacaan sesuai kebutuhan hari ini. Setiap bacaan dilengkapi keterangan asal lafaznya.</p>
+   </header>`}
+  <p class="family-note">${child?'Pilih salah satu dari 14 bacaan. Lafaz adaptasi memakai kata ganti untuk satu anak perempuan.':'Doa umum adalah munajat yang tidak dinisbatkan kepada Nabi ﷺ. Buka Rujukan untuk melihat sumbernya.'}</p>
   ${groups.map(([title,ids],i)=>`<section class="family-set"><h2><span>0${i+1}</span>${title}</h2>
    ${ids.map(id=>{const x=quickMap.get(id);return btn('quickread',`<span><strong>${esc(x.title)}</strong><small>${esc(x.kind)}${x.kind.startsWith('Hadis')||x.kind==='Al-Qur’an'?' · '+esc(x.reference.split('·')[0]):''}</small></span>${ico('chevron')}`,'family-row card',`data-id="${id}"`)}).join('')}
   </section>`).join('')}
@@ -658,10 +712,10 @@ function render(scroll=true,accordionState=scroll?null:openAccordionIds()){
  const activeButton=!scroll&&active?.dataset?.action?{...active.dataset}:null;
  const filterScroll=!scroll?root.querySelector?.('.filter-row')?.scrollLeft:0;
  updateTheme();
- const views={zelin:()=>readingList("zelin"),umum:()=>readingList("umum"),home,guide,daily,nabi,quran,salatbundle:salatBundle,quickread:quickRead,explore,search,saved,review,read};
+ const views={nama:()=>nameStory('nama'),sapaan:()=>nameStory('sapaan'),zelin:()=>readingList("zelin"),umum:()=>readingList("umum"),home,guide,daily,nabi,quran,salatbundle:salatBundle,quickread:quickRead,explore,search,saved,review,read};
  root.innerHTML=shell(views[S.view]?.()||home());
  restoreAccordions(accordionState);
- const title=S.view==='read'?label(byId.get(S.reader)||secs[0]):S.view==='quickread'?itemLabel(S.quickId):collections[S.view]?.title||({zelin:'Doa untuk Zelin',umum:'Doa umum'}[S.view]||'');
+ const title=S.view==='read'?label(byId.get(S.reader)||secs[0]):S.view==='quickread'?itemLabel(S.quickId):collections[S.view]?.title||({nama:'Makna nama Zelin',sapaan:'Sapaan untuk Zelin',zelin:'Doa untuk Zelin',umum:'Doa umum'}[S.view]||'');
  document.title=title?`${title} — Doa Teduh`:'Dashboard Doa — Doa Teduh';
  const filters=root.querySelector?.('.filter-row');
  if(filters){
@@ -678,7 +732,7 @@ function render(scroll=true,accordionState=scroll?null:openAccordionIds()){
  }
  refreshReadingProgress();
 }
-const pageHashes={zelin:'#zelin',umum:'#doa-umum',home:'',guide:'#alur-doa',daily:'#doa-pilihan',nabi:'#doa-nabi',quran:'#doa-quran',explore:'#jelajah',saved:'#tersimpan',search:'#cari',review:'#catatan',salatbundle:'#setelah-salat'};
+const pageHashes={nama:'#nama-zelin',sapaan:'#sapaan-zelin',zelin:'#zelin',umum:'#doa-umum',home:'',guide:'#alur-doa',daily:'#doa-pilihan',nabi:'#doa-nabi',quran:'#doa-quran',explore:'#jelajah',saved:'#tersimpan',search:'#cari',review:'#catatan',salatbundle:'#setelah-salat'};
 let viewEpoch=0,readerFailed=false;
 async function finishReading(epoch,restore){
  const section=byId.get(S.reader);
@@ -784,6 +838,7 @@ function loadLocation(initial){
 }
 function click(ev){const el=ev.target.closest('[data-action]');if(!el)return;const act=el.dataset.action;const id=el.dataset.id;
  if(act==='skip'){ev.preventDefault();document.getElementById('konten')?.focus()}
+ else if(act==='z-copy')copyFamilyPrayer();
  else if(act==='nav'){if(el.dataset.target==='guide'&&S.view!=='guide')S.guideStep=0;route(el.dataset.target)}
  else if(act==='nabi-open'||act==='quran-open'){
   const library=act==='nabi-open'?'nabi':'quran';

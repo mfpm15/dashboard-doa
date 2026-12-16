@@ -852,12 +852,7 @@ body { letter-spacing: 0; }
 .family-cover h1{font:normal clamp(2.35rem,6vw,3.45rem)/1.08 var(--heading);color:inherit;margin:.5rem 0}
 .family-cover strong{font-size:1rem;color:#f1ddb8}
 .family-cover p{max-width:49ch;line-height:1.65;margin:1rem 0 0;color:#f6f6ed}
-.name-story.card{margin-top:.8rem;padding:0 1.15rem;line-height:1.7}
-.name-story summary{cursor:pointer;padding:1rem 0;font-weight:700;list-style:inside disclosure-closed}
-.name-story[open] summary{list-style:inside disclosure-open}
-.name-story a{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
-.name-story h2,.family-set h2{font:600 1.32rem/1.3 var(--heading);color:var(--ink);margin:1rem 0 .5rem}
-.name-story p{margin:0 0 1rem;color:var(--ink2)}
+.family-set h2{font:600 1.32rem/1.3 var(--heading);color:var(--ink);margin:1rem 0 .5rem}
 .family-note{color:var(--ink2);font-size:.9rem;line-height:1.6;margin:1rem .25rem}
 .family-set{margin:1.65rem 0}
 .family-set h2{display:flex;gap:.6rem;align-items:baseline}
@@ -868,3 +863,57 @@ body { letter-spacing: 0; }
 .family-row:hover,.family-row:focus-visible{border-color:var(--forest);background:var(--tint)}
 .family-disclaimer{padding:1rem;border-radius:.85rem;color:var(--warningink);background:var(--warning);line-height:1.6}
 .quickreader .reader-meta .badgetiny{white-space:normal;overflow-wrap:anywhere}
+
+/* Halaman keluarga · ilustrasi fajar dan catatan nama */
+.z-dawn{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:linear-gradient(118deg,#113c36 5%,#2e625a 58%,#ae8661 115%);padding:clamp(1.2rem,4vw,2.35rem) 1.4rem 3.7rem;color:#fffaf0}
+.z-dawn>svg{position:absolute;bottom:-1px;left:0;width:100%;height:45%;z-index:-1}
+.z-sun{position:absolute;bottom:14%;right:9%;width:16%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffedb1,#e8a468);box-shadow:0 0 0 14px #ffd89c20,0 0 0 32px #ffe5b517,0 0 0 54px #ffe5b50d;z-index:-2}
+.z-intro{max-width:74%}
+.z-intro>span,.z-pair,.z-call small{font:700 .7rem/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}
+.z-intro>span{color:#f6d6a4}
+.z-intro h1{font:normal clamp(2.05rem,7.6vw,3.65rem)/1.12 var(--heading);letter-spacing:-.025em;margin:.35rem 0;color:inherit}
+.z-intro strong{display:block;font-size:1rem;font-weight:500;line-height:1.4}
+.z-nav{display:grid;grid-template-columns:1fr 1.32fr 1fr;gap:.25rem;margin:1rem 0;background:var(--tint);border-radius:16px;padding:.25rem}
+.z-tab{background:transparent;border:none;border-radius:12px;color:var(--ink2);font:600 .94rem/1.25 system-ui;min-height:46px;padding:.4rem .1rem;transition:background-color .16s}
+.z-tab[aria-current]{background:var(--forest);color:var(--paper);box-shadow:var(--shadow)}
+.z-tab:hover:not([aria-current]){background:var(--paper)}
+.z-wish{margin:1.55rem 0}
+.z-wish h2,.z-prayer h2{font:600 1.46rem/1.3 var(--heading);margin:0 0 .7rem}
+.z-wish blockquote{color:var(--forest);font:italic clamp(1.2rem,3.2vw,1.5rem)/1.5 var(--heading);border-left:3px solid var(--gold);padding-left:1rem;margin:.9rem 0}
+.z-wish p{font-size:.95rem;color:var(--ink2);margin:.65rem 0}
+.z-part.card,.z-prayer.card,.z-call.card{border-radius:18px;padding:clamp(1.05rem,3vw,1.65rem);overflow-wrap:anywhere;line-height:1.65}
+.z-part.card{margin:0 0 1rem;padding-bottom:0}
+.z-pair{color:var(--ink2);display:flex;align-items:center;gap:.6rem;letter-spacing:.09em}
+.z-pair span{color:var(--forest);background:var(--tint);border-radius:50%;display:grid;place-items:center;width:2rem;height:2rem}
+.z-part h3,.z-call dt{font:normal 2rem/1.15 var(--heading);margin:.9rem 0 .4rem;color:var(--forest)}
+.z-part strong{display:block;line-height:1.5}
+.z-part p,.z-call dd{font-size:1rem;color:var(--ink2);margin:.55rem 0 1rem}
+.z-trace{border-top:1px solid var(--line);scroll-margin-top:95px}
+.z-trace summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;color:var(--forest);min-height:54px;font-weight:650;gap:.5rem}
+.z-trace summary::-webkit-details-marker{display:none}
+.z-trace summary:focus-visible{outline:3px solid var(--gold)}
+.z-trace summary svg{width:18px;flex:none;transform:rotate(90deg)}
+.z-trace[open] summary svg{transform:rotate(-90deg)}
+.z-trace h4{font-size:1.05rem;margin:1rem 0 .25rem}
+.z-trace ul{padding:0;list-style:none;margin:1rem 0}
+.z-trace a{font-size:.94rem;display:block;padding:.7rem 0;border-top:1px solid var(--line);color:var(--forest);text-underline-offset:.2em}
+.z-hidden{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}
+.z-prayer.card,.z-call:first-child{background:linear-gradient(125deg,var(--tint),var(--paper))}
+.z-prayer p{font:normal 1.18rem/1.69 var(--heading);margin:.6rem 0 1rem}
+.z-prayer .mini-btn,.family-page .inline-link{min-height:44px}
+.z-calls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.z-call:first-child{grid-column:1/-1}
+.z-call dt{font-size:1.65rem;margin:.1rem 0 .4rem}
+.z-call:first-child dt{font-size:2.3rem;margin:.45rem 0}
+.z-call dd{margin:0}
+.z-end{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.z-end .btn{min-height:46px;flex:auto}
+@media(max-width:540px){
+ .z-calls{grid-template-columns:1fr}
+ .z-tab{font-size:.86rem}
+ .z-dawn{padding:1.3rem 1.1rem 3.1rem}
+ .z-intro strong{font-size:.94rem}
+ .z-sun{bottom:16%;width:18%}
+ .z-trace ul{margin-top:.65rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.z-tab{transition:none}}
