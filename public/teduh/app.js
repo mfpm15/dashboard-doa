@@ -34,7 +34,11 @@ applyPreferences(readPreferences());
 let lastPreferences=preferenceSnapshot();
 const extras=window.DOA_EXTRAS||{items:[],moments:[]};
 const nabiData=window.DOA_NABI||{items:[],updates:{}};
-const quick=[...extras.items.map(item=>({...item,...nabiData.updates[item.id]})),...nabiData.items,...(window.DOA_QURAN||[])];
+const quick=[...extras.items.map(item=>({...item,...nabiData.updates[item.id]})),...nabiData.items,...(window.DOA_QURAN||[]),...(window.DOA_TAMBAHAN||[])];
+{
+ const choice=quick.find(item=>item.id==='kur-istikharah');
+ if(choice)choice.note='Bacaan mengikuti Bukhari 6382. Sebutkan hajat pada bagian hāżal-amr. Riwayat Bukhari 1166 juga memuat “wa yassirhu lī ṡumma bārik lī fīhi” (mudahkanlah untukku, kemudian berkahilah untukku).';
+}
 const moments=extras.moments, quickMap=new Map(quick.map(item=>[item.id,item]));
 const collections={
  nabi:{title:'Doa Nabi ﷺ',description:'Bacaan yang diajarkan, diamalkan, atau disetujui Nabi Muhammad ﷺ.',items:quick.filter(item=>item.kind.startsWith('Hadis')||item.id==='pilihan-dunia-akhirat')},
@@ -202,8 +206,8 @@ function secondary(s){return s.type==='personal'?s.id===personalExpanded.id?'Men
 function nav(){
  const links=[['home','Beranda','home'],['guide','Alur Doa','list'],['daily','Doa Pilihan','book'],['explore','Jelajah','compass'],['saved','Tersimpan','bookmark']];
  return `<nav class="nav-dock" aria-label="Navigasi utama">${links.map(([view,label,icon])=>
-  btn('nav',`${ico(icon)}<span>${label}</span>`,`nav-btn ${(S.view===view||(view==='daily'&&Object.hasOwn(collections,S.view)))?'active':''}`,
-   `data-target="${view}"${(S.view===view||(view==='daily'&&Object.hasOwn(collections,S.view)))?' aria-current="page"':''}`)
+  btn('nav',`${ico(icon)}<span>${label}</span>`,`nav-btn ${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view))))?'active':''}`,
+   `data-target="${view}"${(S.view===view||(view==='daily'&&(Object.hasOwn(collections,S.view)||Object.hasOwn(readingLists,S.view))))?' aria-current="page"':''}`)
  ).join('')}</nav>`;
 }
 const readingViews=new Set(['read','quickread','salatbundle']);
@@ -221,6 +225,62 @@ function chapterCard(c){return `<button class="chapter-card" data-action="phase"
 function homePath(action, icon, title, description, attrs='', cls=''){
  return btn(action,`<span class="home-path-icon" aria-hidden="true">${ico(icon)}</span><span class="home-path-copy"><strong>${title}</strong><small>${description}</small></span>`,`home-path card ${cls}`,attrs);
 }
+const readingLists={
+ zelin:[
+  ['Saat memeluk Zelin',['anak-cinta','anak-ilmu','anak-lindung','anak-berkah']],
+  ['Kesehatan dan penjagaan',['anak-sehat','anak-bayi','anak-hati','anak-jauh']],
+  ['Tumbuh bersama keluarga',['anak-orang-tua','anak-taat','pilihan-salat-anak','pilihan-keluarga','quran-syukur-keturunan','umum-quran-hati']],
+ ],
+ umum:[
+  ['Al-Qur’an dan amal',['umum-quran-amal','umum-quran-hati','quran-sulaiman','nabi-cinta-amal']],
+  ['Rumah tangga dan keturunan',['nabi-rukun','umum-keluarga','quran-zakariya-keturunan','pilihan-keluarga']],
+  ['Sakit dan kesembuhan',['nabi-sakit-menjenguk','nabi-sakit-sembuh','nabi-ruqyah-luka']],
+  ['Rezeki, utang dan pilihan hidup',['umum-rezeki','nabi-utang-kecemasan','kur-istikharah','umum-baitullah']],
+  ['Ampunan dan akhirat',['nabi-ampun-rinci','nabi-pujian-ampun','nabi-sebaik-baik','pilihan-dunia-akhirat']],
+ ]
+};
+function nameStory(){
+ return `<details class="name-story card">
+ <summary>Makna nama dan pilihan sapaan</summary>
+ <p>Nama ini adalah rangkaian kreatif. Berikut beberapa kata yang bunyinya dekat. Hubungan dengan nama lengkapnya belum dapat dipastikan.</p>
+ <h2>Zeraline</h2>
+ <p>Dalam bahasa Ibrani, <a href="https://biblehub.com/hebrew/2233.htm">zera‘ (זֶרַע)</a> dapat berarti benih atau keturunan. Dalam bahasa Arab, <a href="https://www.arabic-english-dictionary.com/content/23_l/196_lyn">līn (لِين)</a> berarti kelembutan. Keduanya memberi inspirasi untuk doa agar ia tumbuh lembut hati.</p>
+ <h2>Khanzaira</h2>
+ <p>Kata Arab <a href="https://arabic.fi/words/1196">kanz (كَنْز)</a> berarti harta berharga. Huruf k berbeda dari kh. <a href="https://kutub.nur.nu/Arabic-Language/Hans-Wehr.pdf#page=329">Zā’irah (زَائِرَة)</a> berarti pengunjung perempuan. Keduanya hanya pembanding bunyi. Bagi keluarga, kehadirannya adalah anugerah yang berharga.</p>
+ <h2>Fayyazka</h2>
+ <p>Bagian Fayyaz dekat dengan <b lang="ar">فَيَّاض</b> (fayyāḍ), yang mengandung makna murah hati. Bentuk fayyāz juga tercatat dalam <a href="https://www.rekhtadictionary.com/meaning-of-fayyaaz?lang=ur">kamus Urdu</a> dan <a href="https://vajehyab.com/name/فیاض">kamus Persia</a>. Arti akhiran “ka” dalam nama ini belum diketahui.</p>
+ <h2>Sapaan di rumah</h2>
+ <p><b>Zelin</b> memadukan Ze dan lin dari Zeraline. <b>Zera</b> mengingatkan pada benih yang tumbuh, <b>Lin</b> pada kelembutan, dan <b>Fayyaz</b> pada kemurahan hati. <b>Raline, Zeli, Lina, Zaira,</b> dan <b>Faya</b> juga bisa dipakai sebagai potongan nama. Maknanya mengikuti harapan keluarga.</p>
+ </details>`;
+}
+function readingList(key){
+ const child=key==='zelin';
+ const groups=readingLists[key];
+ return `<div class="family-page content-width">
+  <div class="section-head">${btn('nav',ico('back')+' Beranda','inline-link','data-target="home"')}
+  ${btn('nav',child?'Doa umum':'Doa untuk Zelin','inline-link',child?'data-target="umum"':'data-target="zelin"')}</div>
+  <header class="family-cover card">
+   <div class="eyebrow">${child?'DOA ORANG TUA':'PILIHAN MENURUT HAJAT'}</div>
+   <h1>${child?'Untuk Zelin':'Doa umum'}</h1>
+   ${child?' <strong>Zeraline Khanzaira Fayyazka</strong><p>Ya Allah, tumbuhkan ia dengan hati yang lembut. Jadikan ia penyejuk hati keluarga dan pribadi yang ringan berbagi.</p>':'<p>Pilih bacaan sesuai kebutuhan hari ini. Setiap bacaan dilengkapi keterangan asal lafaznya.</p>'}
+  </header>
+  ${child?nameStory():''}
+  <p class="family-note">${child?'Lafaz adaptasi memakai kata ganti untuk satu anak perempuan. ':'Doa umum adalah munajat yang tidak dinisbatkan kepada Nabi ﷺ. '}Buka Rujukan di halaman bacaan untuk melihat sumber dan konteksnya.</p>
+  ${groups.map(([title,ids],i)=>`<section class="family-set"><h2><span>0${i+1}</span>${title}</h2>
+   ${ids.map(id=>{const x=quickMap.get(id);return btn('quickread',`<span><strong>${esc(x.title)}</strong><small>${esc(x.kind)}${x.kind.startsWith('Hadis')||x.kind==='Al-Qur’an'?' · '+esc(x.reference.split('·')[0]):''}</small></span>${ico('chevron')}`,'family-row card',`data-id="${id}"`)}).join('')}
+  </section>`).join('')}
+  ${btn('daily-topic','Semua topik doa','btn outline','data-topic="semua"')}
+ </div>`;
+}
+function sequenceFor(x){
+ const key=window.history?.state?.readerOrigin?.list;
+ const group=readingLists[key]|| (x.id.startsWith('anak-')?readingLists.zelin:null);
+ if(!group)return quick;
+ const sequence=group.flatMap(([,ids])=>ids.map(id=>quickMap.get(id)));
+ return sequence.includes(x)?sequence:quick;
+}
+
+
 function home(){
  const last=S.last&&(byId.get(S.last)||quickMap.get(S.last));
  const resume=last?savedPanel(last.id):'';
@@ -254,6 +314,8 @@ function home(){
   <section aria-labelledby="home-reading">
    <div class="section-head home-library-title"><h2 id="home-reading">Pilih bacaan</h2>${btn('daily-topic','Semua doa pilihan','inline-link','data-topic="semua"')}</div>
    <div class="home-paths">
+    ${homePath('nav','heart','Doa untuk Zelin','Doa anak dan makna nama','data-target="zelin"','family-home')}
+    ${homePath('nav','book','Doa umum','Keluarga, rezeki dan ibadah','data-target="umum"','family-home')}
     ${homePath('read','heart','Doa Pribadi','Ringkas, Lengkap, dan Mendalam',`data-id="${esc(personalExpanded.id)}"`,'personal-home-path')}
     ${homePath('salat-open','list','Setelah salat','Zikir dan penghitung 33 kali','','salat-home-path')}
     ${homePath('nabi-open','spark','Doa Nabi ﷺ','Hadis dan konteks pengamalan','','nabi-home-path')}
@@ -312,11 +374,12 @@ const topicGroups=[
   ['adab','Pembuka & penutup doa','Pujian, shalawat, dan kafaratul majelis'],
   ['ampun','Ampunan & taubat','Sayyidul Istighfar, doa Nabi Adam, dan doa Lailatulqadar'],
   ['iman','Iman & keteguhan hati','Hidayah, kesabaran, dan jiwa yang bertakwa'],
-  ['ibadah','Wudu, salat & puasa','Wudu, masjid, azan, witir, dan berbuka puasa'],
+  ['ibadah','Wudu, salat, puasa & haji','Wudu, masjid, azan, witir, dan berbuka puasa'],
   ['salat','Setelah salat','Zikir dan doa sesudah salam'],
   ['pagi','Pagi & petang','Zikir harian dan permohonan perlindungan'],
  ]],
  ['keseharian','Keluarga & keseharian',[
+  ['anak','Doa untuk Zelin','Doa orang tua untuk putri dan keluarga'],
   ['keluarga','Keluarga & anak','Doa untuk orang tua, pasangan, dan keturunan'],
   ['harian','Rutinitas harian','Dari bangun tidur hingga beristirahat kembali'],
   ['musafir','Perjalanan','Saat berangkat, singgah, dan pulang'],
@@ -435,6 +498,7 @@ function daily(){
    btn('daily-topic','Semua topik','inline-link','data-topic="semua"'):
    btn('nav','Catatan dalil','inline-link','data-target="review"')}</div>
   ${topic?`<p class="topic-description">${esc(topic.description)}</p>`:''}
+  ${S.dailyCategory==='anak'?btn('nav','Makna nama dan doa keluarga','btn outline','data-target="zelin"'):''}
   ${S.dailyCategory==='salat'?`<div class="salat-daily-cta card"><strong>Rangkaian setelah salat</strong><p>Ikuti zikir dan doa secara berurutan.</p>${btn('salat-open','Buka rangkaian','btn')}</div>`:''}
   ${topic?`<div class="detail-list">${chosen.map(prayerCard).join('')}</div>`:topicBrowser('daily-topics',quick)}
   ${S.dailyCategory==='rezeki'?btn('daily-topic','Lihat doa pelunasan utang','inline-link topic-related','data-topic="utang"'):''}
@@ -457,7 +521,7 @@ function salatBundle(){
 }
 function salatProgressRefresh(){const mode=S.salatMode==='short'?'short':'full';const count=(salatData[mode]||[]).length;const done=(salatData[mode]||[]).filter((_,i)=>S.salatDone.includes(`${mode}-${i}`)).length;const e=document.getElementById('salat-progress-text'),b=document.getElementById('salat-progress-bar');if(e)e.textContent=`${done}/${count} bacaan ditandai`;if(b)b.style.width=`${count?done/count*100:0}%`;const p=document.getElementById('salat-progress-track');if(p)p.setAttribute('aria-valuenow',done)}
 
-function quickRead(){const x=quickMap.get(S.quickId)||quick[0];if(!x)return daily();const saved=S.saved.includes(x.id);const isDone=S.done.includes(x.id);const ix=quick.findIndex(d=>d.id===x.id);return `<div class="content-width quickreader"><section class="reader-head card"><div class="eyebrow">${x.id===personalShortId?'MUNAJAT PRIBADI':x.kind.startsWith('Hadis')?'DOA NABI ﷺ':x.kind==='Al-Qur’an'?'DOA AL-QUR’AN':'DOA PILIHAN'}</div><h1 class="reader-title">${x.id===personalShortId?'Doa Pribadi':esc(x.title)}</h1>${x.id===personalShortId?personalModes(x.id):''}<div class="reader-meta"><span class="badgetiny ${x.kind==='Doa susunan pribadi'?'warn':''}">${esc(x.kind)}</span><span class="badgetiny">${esc(x.reference.split(' — ')[0])}</span></div><div class="reader-tools">${btn('save',`${ico('bookmark')} ${saved?'Disimpan':'Simpan'}`,`mini-btn ${saved?'on':''}`,`aria-pressed="${saved}"`)}${btn('done',`${ico('check')} ${isDone?'Selesai':'Tandai selesai'}`,`mini-btn ${isDone?'on':''}`,`aria-pressed="${isDone}"`)}${btn('focus',`${ico('maximize')} ${S.focus?'Akhiri fokus':'Fokus'}`,'mini-btn')}${btn('copytext',`${ico('copy')} Salin doa`,'mini-btn')}${btn('reading-context',`${ico('file')} Rujukan`,'mini-btn')}</div></section>${readerPreferences()}<section class="reader-body card">${x.arabic?`<div class="entry label">LAFAL ARAB</div><div class="entry arabic curated-ar" lang="ar" dir="rtl">${esc(x.arabic)}</div>`:''}${x.latin?`<div class="entry label">BACAAN LATIN</div><div class="entry latin">${esc(x.latin)}</div>`:''}<div class="entry label">${x.kind==='Doa susunan pribadi'?'MUNAJAT DALAM BAHASA INDONESIA':'ARTI DAN MAKNANYA'}</div><div class="entry ${x.id===personalShortId?'text':'translation'}">${esc(x.meaning)}</div>${panel('quick-context',`quick-context-${x.id}`,'Rujukan & waktu membaca',x.reference,`<div class="source-sheet"><div class="source-label">${ico('shield')} ${x.kind==='Doa susunan pribadi'?'Keterangan asal teks':'Sumber rujukan'}</div><strong>${esc(x.reference)}</strong>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka sumber asli ↗</a>`:''}</div><div class="when-sheet"><strong>Waktu dan konteks</strong><p>${esc(x.when)}</p></div>${x.note?`<div class="when-sheet subtle"><strong>Catatan pengamalan</strong><p>${esc(x.note)}</p></div>`:''}`)}</section><div class="reading-nav">${x.id!==personalShortId&&ix>0?btn('quickread',`${ico('back')} Sebelumnya`,'btn outline',`data-id="${quick[ix-1].id}"`):'<span></span>'}${x.id!==personalShortId&&ix<quick.length-1?btn('quickread',`Selanjutnya ${ico('chevron')}`,'btn',`data-id="${quick[ix+1].id}"`):''}</div></div>`}
+function quickRead(){const x=quickMap.get(S.quickId)||quick[0];if(!x)return daily();const saved=S.saved.includes(x.id);const isDone=S.done.includes(x.id);const sequence=sequenceFor(x);const ix=sequence.indexOf(x);return `<div class="content-width quickreader"><section class="reader-head card"><div class="eyebrow">${x.id===personalShortId?'MUNAJAT PRIBADI':x.kind.startsWith('Hadis')?'DOA NABI ﷺ':x.kind==='Al-Qur’an'?'DOA AL-QUR’AN':'DOA PILIHAN'}</div><h1 class="reader-title">${x.id===personalShortId?'Doa Pribadi':esc(x.title)}</h1>${x.id===personalShortId?personalModes(x.id):''}<div class="reader-meta"><span class="badgetiny ${x.kind==='Doa susunan pribadi'?'warn':''}">${esc(x.kind)}</span><span class="badgetiny">${esc(x.reference.split(' — ')[0])}</span></div><div class="reader-tools">${btn('save',`${ico('bookmark')} ${saved?'Disimpan':'Simpan'}`,`mini-btn ${saved?'on':''}`,`aria-pressed="${saved}"`)}${btn('done',`${ico('check')} ${isDone?'Selesai':'Tandai selesai'}`,`mini-btn ${isDone?'on':''}`,`aria-pressed="${isDone}"`)}${btn('focus',`${ico('maximize')} ${S.focus?'Akhiri fokus':'Fokus'}`,'mini-btn')}${btn('copytext',`${ico('copy')} Salin doa`,'mini-btn')}${btn('reading-context',`${ico('file')} Rujukan`,'mini-btn')}</div></section>${readerPreferences()}<section class="reader-body card">${x.kind==='Doa umum'||x.kind==='Adaptasi untuk putri'||x.id==='anak-jauh'||x.id==='anak-orang-tua'?`<p class="family-disclaimer">${x.kind==='Adaptasi untuk putri'?'Kata ganti disesuaikan untuk putri. Rujukan mengarah ke riwayat asal.':'Munajat pribadi. Tidak dinisbatkan kepada Nabi ﷺ.'}</p>`:''}${x.id==='nabi-ruqyah-luka'?`<p class="family-disclaimer">${esc(x.note)}</p>`:''}${x.arabic?`<div class="entry label">LAFAL ARAB</div><div class="entry arabic curated-ar" lang="ar" dir="rtl">${esc(x.arabic)}</div>`:''}${x.latin?`<div class="entry label">BACAAN LATIN</div><div class="entry latin">${esc(x.latin)}</div>`:''}<div class="entry label">${x.kind==='Doa susunan pribadi'?'MUNAJAT DALAM BAHASA INDONESIA':'ARTI DAN MAKNANYA'}</div><div class="entry ${!x.arabic?'text':'translation'}">${esc(x.meaning)}</div>${panel('quick-context',`quick-context-${x.id}`,'Rujukan & waktu membaca',x.reference,`<div class="source-sheet"><div class="source-label">${ico('shield')} ${x.kind==='Doa susunan pribadi'?'Keterangan asal teks':'Sumber rujukan'}</div><strong>${esc(x.reference)}</strong>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka rujukan ↗</a>`:''}</div><div class="when-sheet"><strong>Waktu dan konteks</strong><p>${esc(x.when)}</p></div>${x.note?`<div class="when-sheet subtle"><strong>Catatan pengamalan</strong><p>${esc(x.note)}</p></div>`:''}`)}</section><div class="reading-nav">${x.id!==personalShortId&&ix>0?btn('quickread',`${ico('back')} Sebelumnya`,'btn outline',`data-id="${sequence[ix-1].id}"`):'<span></span>'}${x.id!==personalShortId&&ix<sequence.length-1?btn('quickread',`Selanjutnya ${ico('chevron')}`,'btn',`data-id="${sequence[ix+1].id}"`):''}</div></div>`}
 function prefsOptions(){return `<div class="pref-expanded"><label>Ukuran huruf Arab: <strong id="fontNumber">${S.font}px</strong></label><div class="range-row"><span>ع</span><input id="fontSlider" type="range" min="23" max="49" step="2" value="${S.font}" aria-label="Ukuran huruf Arab"><span class="feature-ar">ع</span></div><div class="reader-tools">${btn('toggle-latin',`Latin ${S.latin?'✓':'○'}`,'mini-btn')}${btn('toggle-translation',`Arti ${S.translation?'✓':'○'}`,'mini-btn')}${btn('fontsize','Teks A+/−','mini-btn')}</div><div class="palette-setting"><span>Warna suasana</span><div class="palette-row">${[['sage','Hijau teduh'],['ocean','Biru laut'],['clay','Cokelat hangat']].map(([key,lab])=>btn('palette',`<i class="swatch ${key}"></i>${lab}`,`palette-opt ${S.palette===key?'active':''}`,`data-palette="${key}" aria-label="Tema ${lab}"`)).join('')}</div></div></div>`}
 function search(){return `<div class="eyebrow">TEMUKAN YANG DIBUTUHKAN</div><h2 class="heading">Cari ayat, doa, atau makna</h2><div class="searchbar">${ico('search')}<input id="query" type="search" value="${esc(S.query)}" placeholder="Contoh: ampunan, rezeki, الرَّحْمَٰنِ" autocomplete="off" aria-label="Kata kunci pencarian">${btn('clear-search',ico('close'),'icon-btn',`aria-label="Hapus pencarian"${S.query?'':' hidden'}`)}</div><div id="search-depth" class="search-help">${searchDepth()}</div><div class="filter-row">${[['semua','Semua'],['ringkas','Doa pilihan'],['asma','Asmaul Husna'],['intro','Pembukaan'],['outro','Penutup']].map(([k,l])=>btn('filter',l,S.filter===k?'active':'',`data-filter="${k}" aria-pressed="${S.filter===k}"`)).join('')}</div><p id="search-status" class="fineprint" role="status"></p><div id="results">${resultsHtml()}</div>`}
 function searchDepth(){
@@ -498,6 +562,9 @@ function resultsHtml(){
 function empty(a,b){return `<div class="empty"><div class="emo">☾</div><h3>${esc(a)}</h3><p>${esc(b)}</p>${btn('nav','Jelajahi doa','btn soft','data-target="explore"')}</div>`}
 function saved(){const a=S.saved.map(id=>quickMap.get(id)||byId.get(id)).filter(Boolean);return `<div class="eyebrow">PERPUSTAKAAN PRIBADI</div><h2 class="heading">Bacaan tersimpan</h2><p class="fineprint">Bookmark disimpan di browser pada perangkat ini.</p>${a.length?`<div class="detail-list">${a.map(x=>quickMap.has(x.id)?quickCard(x):sectionCard(x)).join('')}</div>`:empty('Belum ada yang disimpan','Saat membaca, ketuk ikon bookmark agar mudah dibuka kembali.')}`}
 const reviews=[
+ {tag:'Doa anak',title:'Lafaz riwayat dan doa untuk putri',body:'Doa untuk Hasan, Ibnu Abbas dan Anas memakai kata ganti laki-laki. Versi untuk putri ditandai sebagai adaptasi. Memeluk anak saat berdoa adalah pilihan keluarga.'},
+ {tag:'Utang',title:'Redaksi yang dipakai berasal dari Bukhari 6369',body:'Riwayat yang mengulang kalimat permohonan perlindungan dalam Abu Dawud 1555 dinilai lemah oleh Al-Albani. Bacaan di sini mengikuti redaksi Bukhari.'},
+ {tag:'Keluarga',title:'Doa untuk keturunan dan pasangan',body:'Ali Imran 3:38 memuat permohonan Nabi Zakariya untuk keturunan yang baik. Al-Furqan 25:74 menyebut pasangan sekaligus keturunan.'},
  {tag:'Perlu dibedakan',title:'Jumlah 99 nama sahih, susunan daftar tidak otomatis sahih',body:'Hadis Bukhari 2736 dan Muslim 2677 menetapkan keutamaan 99 nama Allah. Namun, versi riwayat yang merinci satu per satu nama di Tirmidzi 3507 dinilai dhaif oleh sebagian pengkaji; sebagian ulama menjelaskan rincian daftar sebagai sisipan perawi (idrāj). Karena itu, susunan nomor dalam dokumen ditampilkan sebagai urutan editorial, bukan daftar baku yang disepakati.',source:[['Bukhari 2736','https://sunnah.com/bukhari:2736'],['Muslim 2677','https://sunnah.com/muslim:2677a'],['Tirmidzi 3507','https://sunnah.com/tirmidhi:3507'],['Bulugh al-Maram 1382','https://sunnah.com/bulugh:1382']]},
  {tag:'Koreksi pengelompokan',title:'QS Yunus 10:29 bukan hadis',body:'Pada Fase 7 terdapat subjudul “Hadis 2: Allah Saksi yang Cukup”, tetapi sumber di bawahnya justru QS Yunus [10]:29. Lafalnya adalah kutipan Al-Qur’an, sehingga kategori teks tersebut seharusnya ayat, bukan hadis. Teks asli dipertahankan dengan pemberitahuan koreksi ini.',source:[['QS Yunus 10:29','https://quran.com/10/29']]},
  {tag:'Teks ganda',title:'Nomor 34 dan 35 tertulis masing-masing dua kali',body:'Dokumen pertama mencantumkan dua versi Al-Ghafūr (34) dan dua versi Asy-Syakūr (35), masing-masing memiliki variasi doa. Agar tidak menghilangkan apa pun, kedua versi tetap dimuat dan diberi penanda V2. Jumlah nama unik tetap 99.',source:[]},
@@ -591,10 +658,10 @@ function render(scroll=true,accordionState=scroll?null:openAccordionIds()){
  const activeButton=!scroll&&active?.dataset?.action?{...active.dataset}:null;
  const filterScroll=!scroll?root.querySelector?.('.filter-row')?.scrollLeft:0;
  updateTheme();
- const views={home,guide,daily,nabi,quran,salatbundle:salatBundle,quickread:quickRead,explore,search,saved,review,read};
+ const views={zelin:()=>readingList("zelin"),umum:()=>readingList("umum"),home,guide,daily,nabi,quran,salatbundle:salatBundle,quickread:quickRead,explore,search,saved,review,read};
  root.innerHTML=shell(views[S.view]?.()||home());
  restoreAccordions(accordionState);
- const title=S.view==='read'?label(byId.get(S.reader)||secs[0]):S.view==='quickread'?itemLabel(S.quickId):collections[S.view]?.title||'';
+ const title=S.view==='read'?label(byId.get(S.reader)||secs[0]):S.view==='quickread'?itemLabel(S.quickId):collections[S.view]?.title||({zelin:'Doa untuk Zelin',umum:'Doa umum'}[S.view]||'');
  document.title=title?`${title} — Doa Teduh`:'Dashboard Doa — Doa Teduh';
  const filters=root.querySelector?.('.filter-row');
  if(filters){
@@ -611,7 +678,7 @@ function render(scroll=true,accordionState=scroll?null:openAccordionIds()){
  }
  refreshReadingProgress();
 }
-const pageHashes={home:'',guide:'#alur-doa',daily:'#doa-pilihan',nabi:'#doa-nabi',quran:'#doa-quran',explore:'#jelajah',saved:'#tersimpan',search:'#cari',review:'#catatan',salatbundle:'#setelah-salat'};
+const pageHashes={zelin:'#zelin',umum:'#doa-umum',home:'',guide:'#alur-doa',daily:'#doa-pilihan',nabi:'#doa-nabi',quran:'#doa-quran',explore:'#jelajah',saved:'#tersimpan',search:'#cari',review:'#catatan',salatbundle:'#setelah-salat'};
 let viewEpoch=0,readerFailed=false;
 async function finishReading(epoch,restore){
  const section=byId.get(S.reader);
@@ -640,8 +707,8 @@ function route(view,options={},replace=false){
  const origin=history.state?.readerOrigin;
  let readerOrigin;
  if(reading){
-  if(!readingViews.has(previous))readerOrigin={depth:1};
-  else if(origin)readerOrigin={depth:origin.depth+1};
+  if(!readingViews.has(previous))readerOrigin={depth:1,list:readingLists[previous]?previous:null};
+  else if(origin)readerOrigin={...origin,depth:origin.depth+1};
  }else{
   S.focus=false;
   S.prefsOpen=false;
@@ -675,6 +742,7 @@ function returnFromRead(){
  const depth=history.state?.readerOrigin?.depth;
  if(depth)history.go(-depth);
  else if(S.view==='salatbundle')route('guide',{},true);
+ else if(S.view==='quickread'&&S.quickId.startsWith('anak-'))route('zelin',{},true);
  else if(S.view==='quickread'&&quickMap.get(S.quickId)?.kind==='Al-Qur’an')route('quran',{},true);
  else if(S.view==='quickread'&&(S.quickId.startsWith('nabi-')||S.quickId==='kur-rezeki-halal')){
   route('nabi',{nabiTopic:debtOrder.includes(S.quickId)?'utang':''},true);
@@ -807,7 +875,7 @@ function click(ev){const el=ev.target.closest('[data-action]');if(!el)return;con
  else if(act==='toggle-sources'){S.sources=!S.sources;persist();render(false)}
  else if(act==='settings'){S.prefsOpen=!S.prefsOpen;render(false)}
  else if(act==='fontsize'){S.baseFont=S.baseFont>=22?15:S.baseFont+1;persist();render(false);announce('Ukuran teks diubah')}
- else if(act==='copytext'){const x=quickMap.get(S.quickId);const t=[x?.title,x?.arabic,x?.latin,x?.meaning,x?.reference].filter(Boolean).join('\n\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>announce('Teks doa disalin')).catch(()=>announce('Tidak dapat menyalin'));else{const box=document.createElement('textarea');box.value=t;document.body.append(box);box.select();try{document.execCommand('copy');announce('Teks doa disalin')}catch(e){announce('Gagal menyalin')}box.remove()}}
+ else if(act==='copytext'){const x=quickMap.get(S.quickId);const t=[x?.title,x?.arabic,x?.latin,x?.meaning,x?.kind,x?.reference,x?.url,x?.note].filter(Boolean).join('\n\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>announce('Teks doa disalin')).catch(()=>announce('Tidak dapat menyalin'));else{const box=document.createElement('textarea');box.value=t;document.body.append(box);box.select();try{document.execCommand('copy');announce('Teks doa disalin')}catch(e){announce('Gagal menyalin')}box.remove()}}
  else if(act==='copy'){const link=location.href; if(navigator.clipboard?.writeText){navigator.clipboard.writeText(link).then(()=>announce('Tautan disalin')).catch(()=>announce('Gagal menyalin tautan'))}else announce('Salin alamat pada bilah browser')}
  else if(act==='filter'){S.filter=el.dataset.filter;S.searchLimit=40;S.quickSearchLimit=12;render(false);document.getElementById('query')?.focus()}
  else if(act==='clear-search'){S.query='';S.searchLimit=40;S.quickSearchLimit=12;render(false);document.getElementById('query')?.focus()}

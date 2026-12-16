@@ -840,3 +840,31 @@ body { letter-spacing: 0; }
   .collection-mark svg { width: 22px; height: 22px; }
   .library-heading .inline-link { text-align: right; }
 }
+
+/* Bacaan keluarga */
+@media(min-width:671px){.home-paths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.home-path.family-home{background:linear-gradient(125deg,var(--tint),var(--paper));border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.family-page{max-width:760px;margin:auto;padding-bottom:2rem}
+.family-page>.section-head{margin:0 0 1rem;display:flex;justify-content:space-between}
+.family-cover.card{position:relative;overflow:hidden;padding:clamp(1.3rem,4vw,2.4rem);background:linear-gradient(115deg,#123e34,#285949);color:#fffaf0;border-radius:1.35rem;isolation:isolate}
+.family-cover:after{content:"";position:absolute;right:-4rem;top:-4rem;width:12rem;height:12rem;border:1px solid #ebcb8d70;box-shadow:0 0 0 14px #ffffff09,0 0 0 27px #ffffff08,0 0 0 42px #ffffff06;border-radius:50%;z-index:-1}
+.family-cover .eyebrow{color:#ebd3a0;font-size:.7rem;letter-spacing:.16em}
+.family-cover h1{font:normal clamp(2.35rem,6vw,3.45rem)/1.08 var(--heading);color:inherit;margin:.5rem 0}
+.family-cover strong{font-size:1rem;color:#f1ddb8}
+.family-cover p{max-width:49ch;line-height:1.65;margin:1rem 0 0;color:#f6f6ed}
+.name-story.card{margin-top:.8rem;padding:0 1.15rem;line-height:1.7}
+.name-story summary{cursor:pointer;padding:1rem 0;font-weight:700;list-style:inside disclosure-closed}
+.name-story[open] summary{list-style:inside disclosure-open}
+.name-story a{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+.name-story h2,.family-set h2{font:600 1.32rem/1.3 var(--heading);color:var(--ink);margin:1rem 0 .5rem}
+.name-story p{margin:0 0 1rem;color:var(--ink2)}
+.family-note{color:var(--ink2);font-size:.9rem;line-height:1.6;margin:1rem .25rem}
+.family-set{margin:1.65rem 0}
+.family-set h2{display:flex;gap:.6rem;align-items:baseline}
+.family-set h2 span{font:600 .8rem system-ui;color:var(--forest);letter-spacing:.08em}
+.family-row.card{display:flex;align-items:center;justify-content:space-between;gap:.85rem;text-align:left;width:100%;margin:.45rem 0;padding:.95rem 1rem;font-size:1rem;color:var(--ink);line-height:1.4}
+.family-row small{display:block;color:var(--ink2);margin-top:.22rem}
+.family-row svg{flex:none;width:18px}
+.family-row:hover,.family-row:focus-visible{border-color:var(--forest);background:var(--tint)}
+.family-disclaimer{padding:1rem;border-radius:.85rem;color:var(--warningink);background:var(--warning);line-height:1.6}
+.quickreader .reader-meta .badgetiny{white-space:normal;overflow-wrap:anywhere}

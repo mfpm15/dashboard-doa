@@ -17,7 +17,7 @@ assert(data.chapters.reduce((sum,c)=>sum+(c.sections?.length||0),0)===126,'Origi
 assert(data.chapters.every(x=>x.sections?.length>0),'An empty phase was generated');
 
 const context={window:{}};
-for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','munajat99.js']){
+for(const script of ['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','munajat99.js']){
   vm.runInNewContext(file(script),context,{timeout:1500,filename:script});
 }
 assert(context.window.DOA_EXTRAS?.items?.length===38,'38 curated prayers must be retained');
@@ -31,14 +31,17 @@ assert(nabi.length===38,'Expected the 38 researched hadith entries');
 const quran=context.window.DOA_QURAN;
 assert(quran.length===8&&quran.every(x=>x.kind==='Al-Qur’an'&&x.url.startsWith('https://quran.com/')),'The eight Quranic prayers must show their sources');
 assert([...nabi,...quran].every(x=>x.arabic&&x.latin&&x.meaning&&x.when&&x.reference&&x.url.startsWith('https://')),'A new prayer is missing its text or source');
-const ids=[...context.window.DOA_EXTRAS.items,...nabi,...quran].map(x=>x.id);
+const added=context.window.DOA_TAMBAHAN;
+assert(added.length===22 && added.every(x=>x.title && x.meaning && x.kind && x.reference && x.when && (x.arabic && x.latin || x.kind==='Doa susunan pribadi')), 'Family entries incomplete');
+assert(added.filter(x=>/^(Hadis|Adaptasi|Al-Qur)/.test(x.kind)).every(x=>x.url.startsWith('https://')), 'Source link missing');
+const ids=[...context.window.DOA_EXTRAS.items,...nabi,...quran,...added].map(x=>x.id);
 assert(new Set(ids).size===ids.length,'Duplicate curated prayer IDs detected');
 
 for(const script of ['app.js','sw.js']){
   new vm.Script(file(script),{filename:script});
 }
 const html=file('index.html');
-const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','app.js'];
+const order=['manuscript-index.js','extras.js','doa-nabi.js','doa-quran.js','guide.js','salat.js','keluarga.js','app.js'];
 assert(!html.includes('src="./data.js"')&&!html.includes('src="./munajat99.js"'),'The homepage eagerly loads the long manuscript');
 let last=-1;
 for(const name of order){
@@ -178,4 +181,43 @@ assert(provision.includes('data-topic="utang"')&&!provision.includes('data-id="k
 const musa=await renderTest('#ringkas/quran-musa-rezeki');
 assert(musa.includes('https://quran.com/28/24')&&musa.includes('data-action="reading-context"'),'Direct reading and reference shortcut are missing');
 assert(musa.includes('Rabbi innī limā anzalta ilayya min khairin faqīr.')&&musa.includes('fa qāla (فَقَالَ')&&musa.includes('suatu kebaikan (rezeki) yang Engkau turunkan kepadaku'),'Musa’s prayer text, verse context or translation is missing');
-console.log('PASS: 84 readings grouped once, four topic sections, Musa’s prayer and the provision and debt routes.');
+console.log('PASS: 106 readings grouped once, four topic sections, Musa’s prayer and the provision and debt routes.');
+for (const [hash,count] of [['#zelin',14],['#doa-umum',19]]) {
+ const page=await renderTest(hash);
+ const links=[...page.matchAll(/class="family-row card"[^>]*data-id="([^"]+)"/g)].map(m=>m[1]);
+ assert(links.length===count && new Set(links).size===count && links.every(id=>ids.includes(id)),hash+' links are incomplete');
+ if(hash==='#zelin')assert(page.includes('Zeraline Khanzaira Fayyazka')&&page.includes('Makna nama'),'Missing name story');
+}
+for(const x of added){
+ const page=await renderTest('#ringkas/'+x.id);
+ assert(page.includes(escapeText(x.meaning))&&page.includes(escapeText(x.reference)),'Missing reading '+x.id);
+ if(!x.kind.startsWith('Hadis'))assert(!page.includes('DOA NABI ﷺ'),'Wrong attribution '+x.id);
+}
+assert(file('sw.js').includes("'keluarga.js'"),'Missing offline family data');
+console.log('PASS: Zelin, general prayers, sources and reader routes.');
+
+// Exercise navigation through the actual event handlers with a small browser stub.
+{
+ const events={}, stored=new Map(), location={hash:'',protocol:'https:'};
+ const root={addEventListener(k,cb){events[k]=cb}};
+ const history={state:null,replaceState(s){this.state=s},pushState(s,_,hash){this.state=s;location.hash=hash},go(n){this.delta=n}};
+ const win={...context.window,history,addEventListener(){},scrollTo(){}};
+ const doc={getElementById(id){return id==='app'?root:id==='home-query'?{value:'Zelin'}:null},querySelector(){},createElement(){return {remove(){}}},
+  documentElement:{dataset:{}},body:{appendChild(){},style:{setProperty(){}},classList:{toggle(){}}}};
+ const localStorage={getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v)};
+ await vm.runInNewContext(file('app.js'),{window:win,document:doc,location,history,navigator:{},localStorage,setTimeout(){}},{timeout:5000});
+ const click=(action,params={})=>events.click({target:{closest:s=>s==='[data-action]'?{dataset:{action,...params}}:null}});
+ click('nav',{target:'zelin'});
+ assert(location.hash==='#zelin','Family navigation failed');
+ click('quickread',{id:'anak-jauh'});
+ assert(root.innerHTML.includes('data-id="anak-orang-tua"'),'Family order lost');
+ click('save');
+ assert(JSON.parse(stored.get('doa-teduh-state-v2')).saved.includes('anak-jauh'),'Bookmark missing');
+ click('quickread',{id:'anak-orang-tua'});
+ click('return');
+ assert(history.delta===-2,'Reading history lost');
+ click('nav',{target:'home'});
+ events.submit({target:{id:'home-search'},preventDefault(){}});
+ assert(root.innerHTML.includes('data-id="anak-cinta"'),'Family search failed');
+ console.log('PASS: family search, navigation, bookmark and return history.');
+}

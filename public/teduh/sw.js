@@ -1,10 +1,10 @@
 /* Doa Teduh — keep the reader ready and download the full library on request. */
-const CACHE_NAME = 'doa-teduh-reader-5';
+const CACHE_NAME = 'doa-teduh-reader-6';
 const entry = new URL('./index.html', self.registration.scope).href;
 const resourceUrl = path => new URL(path, self.registration.scope).href;
 const shell = [
   'index.html', 'style.css', 'app.js', 'manuscript-index.js', 'extras.js', 'doa-nabi.js',
-  'doa-quran.js', 'guide.js', 'salat.js', 'icon.svg', 'manifest.webmanifest',
+  'doa-quran.js', 'keluarga.js', 'guide.js', 'salat.js', 'icon.svg', 'manifest.webmanifest',
 ].map(resourceUrl);
 const library = [
   'munajat99.js', 'masjid-fajar.webp', 'masjid-fajar-mobile.webp', 'noto-naskh-arabic.woff2',
