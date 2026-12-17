@@ -1,5 +1,5 @@
 /* Doa Teduh — keep the reader ready and download the full library on request. */
-const CACHE_NAME = 'doa-teduh-reader-10';
+const CACHE_NAME = 'doa-teduh-reader-11';
 const entry = new URL('./index.html', self.registration.scope).href;
 const resourceUrl = path => new URL(path, self.registration.scope).href;
 const shell = [
@@ -16,7 +16,18 @@ const cachedRequest = url => new Request(url, { redirect: 'error' });
 async function installReader() {
   const cache = await caches.open(CACHE_NAME);
   try {
-    await cache.addAll(shell.map(cachedRequest));
+    // Refresh a previously downloaded library before retiring its old cache.
+    // A failed refresh leaves the old worker and its complete readings in place.
+    const older = (await caches.keys()).filter(key => key.startsWith('doa-teduh-reader-') && key !== CACHE_NAME);
+    let downloaded = false;
+    for (const key of older) {
+      const previous = await caches.open(key);
+      if ((await Promise.all(library.map(url => previous.match(url)))).every(Boolean)) {
+        downloaded = true;
+        break;
+      }
+    }
+    await cache.addAll((downloaded ? [...shell, ...library] : shell).map(cachedRequest));
   } catch (error) {
     await caches.delete(CACHE_NAME);
     throw error;

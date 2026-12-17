@@ -148,6 +148,7 @@ assert(sir.includes('Gunung Ṣīr')&&sir.includes('tirmidhi:3563'),'The distinc
 assert((expandedOutput.match(/name="reader-sections"/g)||[]).length>=13,'The long personal prayer needs collapsible sections');
 for(const [mode,count] of [['short',9],['full',19]]){
   const salat=await renderTest('#setelah-salat',{salatMode:mode});
+  assert(['muslim:591','muslim:592a','quran.com/113','quran.com/114'].every(ref=>salat.includes(ref)), 'Missing salat references '+mode);
   assert((salat.match(new RegExp('name="salat-'+mode+'"','g'))||[]).length===count,'Post-salat disclosures missing for '+mode);
 }
 const asmaLibrary=await renderTest('#jelajah',{explore:'asma'});
@@ -272,6 +273,60 @@ const three=reviewed.find(x=>x.id==='kur-tiga-qul');
 assert((three.latin.match(/Bismillāh/g)||[]).length===3 && (three.meaning.match(/Dengan nama Allah/g)||[]).length===3,'Missing basmalah');
 assert((await renderTest('#ringkas/pilihan-istighfar-salam')).includes('muslim:592a'),'Second source missing');
 console.log('PASS: checked endings in',reviewed.length,'entries and',transliterations.length,'Latin blocks, plus selected sources and basmalahs.');
+// Compare the actual reading surfaces, including lazy-loaded chapters.
+const byId=new Map(reviewed.map(x=>[x.id,x]));
+const salatIds=new Set([...byId.keys(),...context.window.DOA_SALAT.custom.map(x=>x.id)]);
+for(const mode of ['short','full']){
+ for(const [flow,steps] of Object.entries(context.window.DOA_GUIDE.flows)){
+  assert(steps[mode].every(id=>byId.has(id)),'Missing step in '+flow+' '+mode);
+ }
+ assert(context.window.DOA_SALAT[mode].every(id=>salatIds.has(id)),'Missing post-salat reading');
+}
+for(const x of [...reviewed,...context.window.DOA_SALAT.custom]){
+ assert(x.meaning&&x.reference&&(!x.arabic||x.latin),'Incomplete entry '+x.id);
+ if(x.kind.startsWith('Hadis')||x.kind==='Al-Qur’an')assert(x.url?.startsWith('https://'),'Missing source '+x.id);
+ if(!byId.has(x.id))continue;
+ const html=await renderTest('#ringkas/'+x.id);
+ for(const url of [x.url,...(x.links||[]).map(pair=>pair[1])].filter(Boolean)){
+  assert(html.includes('href="'+escapeText(url)+'"'),'Missing reference link in '+x.id+' '+url);
+ }
+}
+const readings=[
+ ['asma-16',59,'nabi-utang-kecemasan','bukhari:6369'],
+ ['asma-64',90,'kur-ilmu-fajar','ibnmajah:925'],
+ ['asma-56',83,'nabi-pagi-tasbih-juwairiyah','muslim:2726a'],
+ ...[['asma-8',40],['asma-40',72],['fase-9-pengantar',114],['asma-72',47],['fase-13-pengantar',189],['asma-99',67]].map(([id,index])=>[id,index,'adab-sayyidul-istighfar','bukhari:6306'])
+];
+for(const [section,index,id,url] of readings){
+ const blocks=sections.get(section);
+ const entry=byId.get(id);
+ const texts=blocks.slice(index,index+5).filter(b=>b.type!=='label').map(b=>b.text);
+ assert(entry&&texts[0]===entry.arabic,'Arabic changed for '+id+' in '+section);
+ // Earlier chapters sometimes put the translation directly after the Arabic.
+ if(texts[1]!==entry.meaning){
+  assert(texts[1]===entry.latin&&texts[2]===entry.meaning,'Latin or translation changed for '+id+' in '+section);
+ }
+ assert(entry.url.endsWith(url),'Mismatched source for '+id);
+}
+let sourcesChecked=0, linked=0;
+for(const [id,blocks] of sections){
+ const sources=blocks.filter(x=>x.type==='source');
+ if(!sources.length)continue;
+ const html=await renderTest('#baca/'+id);
+ const renderedLabels=html.match(/<div class="entry source"[^>]*>.*?<\/div>/gs)||[];
+ linked+=renderedLabels.filter(label=>label.includes('href="https://')).length;
+ for(const b of sources){
+  assert(html.includes(escapeText(b.text)), 'Source not rendered in '+id+' '+b.text);
+  assert(!/(?:5081|1518|Bukhari (?:no\. )?1162)\b/.test(b.text),'Review superseded attribution in '+id);
+  sourcesChecked++;
+ }
+}
+for(const [id,link] of [['asma-72','bukhari:1166'],['asma-56','muslim:594a'],['asma-64','ibnmajah:925'],['asma-24','quran.com/9/129'],['asma-32','muslim:2722'],['asma-5','muslim:592a']]){
+ assert((await renderTest('#baca/'+id)).includes(link),'Missing source link '+id+' '+link);
+}
+assert(linked===sourcesChecked-2,"Only the personal prayer and the unconfirmed attribution lack links");
+console.log('PASS: checked',sourcesChecked,'source labels,',linked,'with links, short reading links, both guide lengths and repeated readings.');
 if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_WORKFLOW==='Doa Teduh CI'){
+ await import('./check-reader-offline.mjs');
  await import('./check-family-ui.mjs');
 }
