@@ -252,6 +252,13 @@ console.log('PASS: 24 new prayers, 10 groups and links to every new source.');
 const reviewed=[...previous,...more].map(x=>({...x,...context.window.DOA_NABI.updates[x.id]}));
 const sections=new Map(data.chapters.flatMap(c=>c.sections).map(s=>[s.id,s.blocks]));
 const transliterations=[...sections.values()].flat().filter(b=>b.type==='latin');
+for(const [id,blocks] of sections){
+ const latin=blocks.filter(b=>b.type==='latin').map(b=>b.text).join(' ');
+ assert(!/[łẻ]/u.test(latin),'Unexpected character in transliteration '+id);
+ if(id==='asma-26'||id==='asma-27') assert(latin.includes("namlatis-sawdā'i")&&latin.includes("ṣakhratiṣ-ṣammā'i"),'Check the black ant passage in '+id);
+ if(id==='asma-84') assert(latin.includes('tumallik qalbiya'),'Check kāf in Mālik al-Mulk');
+ if(id==='asma-67') assert(!latin.includes('mukhlisīn'),'Check ṣād in al-Aḥad');
+}
 for(const entry of [...reviewed,...transliterations]){
  assert(!/\bant\b/i.test(entry.latin||entry.text||''),'Write anta in full in '+(entry.id||entry.text));
 }
